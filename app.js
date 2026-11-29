@@ -42,7 +42,7 @@ function filterByLetter(letter) {
     }
     return;
   }
-  const stmt = db.prepare("SELECT id, headword, pos, gender FROM lemmas WHERE SUBSTR(LTRIM(headword, '*'),1,1) = ? ORDER BY sort_key, headword");
+  const stmt = db.prepare("SELECT id, headword, pos, gender FROM lemmas WHERE SUBSTR(LTRIM(headword, '*'),1,1) = ? ORDER BY sort_key, headword LIMIT 150");
   stmt.bind([letter.toLowerCase()]);
   const rows = [];
   while (stmt.step()) rows.push(stmt.getAsObject());
@@ -224,7 +224,10 @@ function openEntry(id, matchedForm = '') {
   `;
 }
 
+let _sbDebounce = null;
 $('searchBox').addEventListener('input', e => {
+  clearTimeout(_sbDebounce);
+  _sbDebounce = setTimeout(() => {
   const q = e.target.value.trim().toLowerCase();
   if (!q) return renderHome();
   if (!db) return showToast("Loading dictionary database...");
@@ -234,7 +237,7 @@ $('searchBox').addEventListener('input', e => {
   const engResults = [];
 
   // 1. Strict Old Norse headword prefix matches
-  let s1 = db.prepare("SELECT id, headword, pos, gender, sort_key FROM lemmas WHERE headword LIKE ? OR normalized_search LIKE ? ORDER BY sort_key, headword");
+  let s1 = db.prepare("SELECT id, headword, pos, gender, sort_key FROM lemmas WHERE headword LIKE ? OR normalized_search LIKE ? ORDER BY sort_key, headword LIMIT 150");
   s1.bind([q + '%', q + '%']);
   while (s1.step()) {
     const r = s1.getAsObject();
@@ -243,7 +246,7 @@ $('searchBox').addEventListener('input', e => {
   s1.free();
 
   // 2. Old Norse inflected wordform matches
-  let s2 = db.prepare("SELECT DISTINCT l.id, l.headword, l.pos, l.gender, l.sort_key, w.form AS matchedForm FROM wordforms w JOIN lemmas l ON l.id = w.lemma_id WHERE w.form = ? OR w.normalized_form = ? ORDER BY l.sort_key");
+  let s2 = db.prepare("SELECT DISTINCT l.id, l.headword, l.pos, l.gender, l.sort_key, w.form AS matchedForm FROM wordforms w JOIN lemmas l ON l.id = w.lemma_id WHERE w.form = ? OR w.normalized_form = ? ORDER BY l.sort_key LIMIT 150");
   s2.bind([q, q]);
   while (s2.step()) {
     const r = s2.getAsObject();
@@ -256,7 +259,8 @@ $('searchBox').addEventListener('input', e => {
     const yExact = y.headword === q ? 0 : 1;
     if (xExact !== yExact) return xExact - yExact;
     return (x.sort_key || x.headword).localeCompare(y.sort_key || y.headword);
-  });
+  }, 180);
+});
 
   // 3. English whole-word definition matches (for queries >= 3 chars)
   if (q.length >= 3) {
