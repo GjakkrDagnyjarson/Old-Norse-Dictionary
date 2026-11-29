@@ -156,6 +156,39 @@ function buildTableHTML(lemmaId, highlightForm) {
     </div>`;
 }
 
+function simplifyDef(r) {
+  const raw = r.zoega_def || r.mod_def || r.cleasby_def || r.onp_def || "";
+  if (!raw) return "";
+  let t = raw
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/^[a-zA-ZþðæöøǫáéíóúýÞÐÆÖØǪÁÉÍÓÚÝ]+,\s*(u|a|ar|ir|s|að|ði|t),\s*(m|f|n|adj|adv|v)\.\s*/i, "")
+    .replace(/\b(c\.\s*(gen|dat|acc|inf)|refl|impers|poet|esp|prop|fig|absol|in pl|pl|sg|comp|sup|v\.\s*a|v\.\s*n|adv|adj|prep|conj|pron|num|interj|cf|e\.g|i\.e|lit|metaph|rare|obs|mod|dep|að)\./gi, " ")
+    .replace(/\b(m|f|n)\.\s*(pl\.\s*)?(?=[,;:\)]|$)/gi, " ")
+    .replace(/[;]+/g, ";")
+    .replace(/\s+/g, " ")
+    .trim();
+  let parts = t.split(/(?:\b\d+\.\s*|;\s*)/)
+    .map(s => s.replace(/^[\s,.:;-]+|[\s,.:;-]+$/g, "").trim())
+    .filter(s => s.length > 1 && /[a-zA-Z]{2,}/.test(s));
+  const seen = new Set();
+  const clean = [];
+  for (const p of parts) {
+    const short = p.length > 90 ? p.slice(0, 87).replace(/\s+\S*$/, "") + "..." : p;
+    const key = short.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      clean.push(short);
+    }
+    if (clean.length >= 4) break;
+  }
+  if (!clean.length) return "";
+  return `<div class="sec-head" style="color:#ffd27d;">MEANING</div><div class="sec-body" style="font-size:15px;line-height:1.45;">${clean.map(c => `<div style="margin:3px 0;">• ${esc(c)}</div>`).join("")}</div>`;
+}
+function fmtRawDef(txt) {
+  return esc(txt).replace(/\s+(\d+\.)\s+/g, "<br><b>$1</b> ");
+}
+
 function openEntry(id, matchedForm = '') {
   const stmt = db.prepare("SELECT * FROM lemmas WHERE id = ?");
   stmt.bind([id]);
@@ -177,10 +210,15 @@ function openEntry(id, matchedForm = '') {
     <div class="det-yf">Younger Futhark: ${toYoungerFuthark(r.headword)}</div>
     ${matchedForm ? `<div class="match-badge">Matched inflected form: ${esc(matchedForm)}</div>` : ''}
     ${tbl}
-    ${r.zoega_def ? `<div class="sec-head">ZOËGA (1910)</div><div class="sec-body">${esc(r.zoega_def)}</div>` : ''}
-    ${r.cleasby_def ? `<div class="sec-head">CLEASBY &amp; VIGFÚSSON (1874)</div><div class="sec-body">${esc(r.cleasby_def)}</div>` : ''}
-    ${r.onp_def ? `<div class="sec-head">ONP — UNIV. OF COPENHAGEN (CC BY-SA 4.0)</div><div class="sec-body">${esc(r.onp_def)}</div>` : ''}
-    ${r.wikt_def ? `<div class="sec-head">WIKTIONARY (CC BY-SA 4.0)</div><div class="sec-body">${esc(r.wikt_def)}</div>` : ''}
+    ${simplifyDef(r)}
+    ${(r.zoega_def || r.cleasby_def || r.onp_def || r.mod_def) ? `
+    <details style="margin-top:10px;border-top:1px solid rgba(218,165,50,0.3);padding-top:8px;">
+      <summary style="cursor:pointer;color:#e6c088;font-size:12px;font-weight:700;letter-spacing:0.5px;user-select:none;">FULL SCHOLARLY SOURCES ▾</summary>
+      ${r.zoega_def ? `<div class="sec-head">ZOËGA (1910)</div><div class="sec-body">${fmtRawDef(r.zoega_def)}</div>` : ""}
+      ${r.cleasby_def ? `<div class="sec-head">CLEASBY &amp; VIGFÚSSON (1874)</div><div class="sec-body">${fmtRawDef(r.cleasby_def)}</div>` : ""}
+      ${r.onp_def ? `<div class="sec-head">ONP - UNIV. OF COPENHAGEN (CC BY-SA 4.0)</div><div class="sec-body">${fmtRawDef(r.onp_def)}</div>` : ""}
+      ${r.mod_def ? `<div class="sec-head">WIKTIONARY (CC BY-SA 4.0)</div><div class="sec-body">${fmtRawDef(r.mod_def)}</div>` : ""}
+    </details>` : ""}
   `;
 }
 
