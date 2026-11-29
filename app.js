@@ -260,7 +260,6 @@ $('searchBox').addEventListener('input', e => {
     if (xExact !== yExact) return xExact - yExact;
     return (x.sort_key || x.headword).localeCompare(y.sort_key || y.headword);
   }, 180);
-});
 
   // 3. English whole-word definition matches (for queries >= 3 chars)
   if (q.length >= 3) {
@@ -291,6 +290,7 @@ $('searchBox').addEventListener('input', e => {
   $('subStatus').style.display = 'block';
   $('subStatus').textContent = st;
   renderList(results);
+  }, 180);
 });
 
 if ($('homeBtn')) $('homeBtn').onclick = () => { $('searchBox').value = ''; renderHome(); };
