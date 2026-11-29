@@ -165,10 +165,12 @@ function simplifyDef(r) {
     .replace(/^[a-zA-ZþðæöøǫáéíóúýÞÐÆÖØǪÁÉÍÓÚÝ]+,\s*(u|a|ar|ir|s|að|ði|t),\s*(m|f|n|adj|adv|v)\.\s*/i, "")
     .replace(/\b(c\.\s*(gen|dat|acc|inf)|refl|impers|poet|esp|prop|fig|absol|in pl|pl|sg|comp|sup|v\.\s*a|v\.\s*n|adv|adj|prep|conj|pron|num|interj|cf|e\.g|i\.e|lit|metaph|rare|obs|mod|dep|að)\./gi, " ")
     .replace(/\b(m|f|n)\.\s*(pl\.\s*)?(?=[,;:\)]|$)/gi, " ")
+    .replace(/\b[IVX]+\)\s*/g, "; ")
+    .replace(/\b\d+[.)]\s*/g, "; ")
     .replace(/[;]+/g, ";")
     .replace(/\s+/g, " ")
     .trim();
-  let parts = t.split(/(?:\b\d+\.\s*|;\s*)/)
+  let parts = t.split(/;\s*/)
     .map(s => s.replace(/^[\s,.:;-]+|[\s,.:;-]+$/g, "").trim())
     .filter(s => s.length > 1 && /[a-zA-Z]{2,}/.test(s));
   const seen = new Set();
@@ -183,7 +185,7 @@ function simplifyDef(r) {
     if (clean.length >= 4) break;
   }
   if (!clean.length) return "";
-  return `<div class="sec-head" style="color:#ffd27d;">MEANING</div><div class="sec-body" style="font-size:15px;line-height:1.45;">${clean.map(c => `<div style="margin:3px 0;">• ${esc(c)}</div>`).join("")}</div>`;
+  return `<div class="sec-head" style="color:#ffd27d;margin-top:10px;">MEANING</div><div class="sec-body" style="font-size:15px;line-height:1.45;">${clean.map(c => `<div style="margin:3px 0;">• ${esc(c)}</div>`).join("")}</div>`;
 }
 function fmtRawDef(txt) {
   return esc(txt).replace(/\s+(\d+\.)\s+/g, "<br><b>$1</b> ");
