@@ -558,6 +558,32 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 
 
 
+
+/* Multi-column Word Lists */
+#listCard[style*="display: block"], #listCard[style*="display:block"] {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  align-content: start !important;
+}
+@media (min-width: 640px) {
+  #listCard[style*="display: block"], #listCard[style*="display:block"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+#listCard > .word-row {
+  border: 1px solid rgba(218, 165, 50, 0.35) !important;
+  border-radius: 8px !important;
+  padding: 8px 10px !important;
+  background: rgba(34, 19, 9, 0.72) !important;
+  word-break: break-word !important;
+  margin: 0 !important;
+}
+#listCard > .word-row[style*="text-align:center"],
+#listCard > div:not(.word-row) {
+  grid-column: 1 / -1 !important;
+}
+
 /* Carved Dark-Oak Theme for List, Detail, and Grammar & Syntax Analyzer */
 #listCard, #detailCard {
   background: rgba(20, 11, 5, 0.94) !important;
@@ -859,7 +885,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   z-index: 20;
 }
 </style>
-<div id="homeVersionFooter">ver 4.70</div>
+<div id="homeVersionFooter">ver 4.71</div>
 <div id="fullScreenPage">
   <div id="fsTopBar">
     <span id="fsTitle">Old Norse</span>
