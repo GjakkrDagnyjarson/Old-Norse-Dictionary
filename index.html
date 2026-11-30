@@ -945,7 +945,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   z-index: 20;
 }
 </style>
-<div id="homeVersionFooter">ver 4.94</div>
+<div id="homeVersionFooter">ver 4.95</div>
 <div id="fullScreenPage">
   <div id="fsTopBar">
     <span id="fsTitle">Old Norse</span>
@@ -1153,7 +1153,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?v=72"></script>
-  <script src="app.js?v=4.94"></script>
+  <script src="app.js?v=4.95"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1208,7 +1208,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=4.94'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=4.95'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1274,10 +1274,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=4.94 in background
+    // 2. Fetch fresh index.html and app.js?v=4.95 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=4.94?t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=4.95?t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -1816,46 +1816,46 @@ window.openFullscreenView = function(v) {
     <button id="cleanSearchHome" type="button" onclick="closeCleanSearch()">← Home</button>
   </div>
   <div id="cleanSearchRow">
-    <input id="cleanSearchInput" type="text" oninput="window._doCleanSearch && window._doCleanSearch(this.value)" placeholder="Type Old Norse or English..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+    <input id="cleanSearchInput" type="text" placeholder="Type Old Norse or English..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" oninput="runCleanSearch(this.value)">
     <button id="cleanSearchClear" type="button" onclick="clearCleanSearch()">Clear</button>
   </div>
   <div id="cleanSearchStatus" style="font-size:13px;color:#e6c088;margin-bottom:6px;">Type a word to search...</div>
   <div id="cleanSearchGrid"></div>
 </div>
 <script>
-(function(){
-  let timer = null;
-  window.openCleanSearch = function() {
-    const ov = document.getElementById("cleanSearchOverlay");
-    const inp = document.getElementById("cleanSearchInput");
-    if (ov) ov.classList.add("open");
-    if (inp) setTimeout(() => inp.focus(), 50);
-  };
-  window.closeCleanSearch = function() {
-    const ov = document.getElementById("cleanSearchOverlay");
-    if (ov) ov.classList.remove("open");
-  };
-  window.clearCleanSearch = function() {
-    const inp = document.getElementById("cleanSearchInput");
-    const grid = document.getElementById("cleanSearchGrid");
-    const st = document.getElementById("cleanSearchStatus");
-    if (inp) { inp.value = ""; inp.focus(); }
+window.openCleanSearch = function() {
+  const ov = document.getElementById("cleanSearchOverlay");
+  const inp = document.getElementById("cleanSearchInput");
+  if (ov) ov.classList.add("open");
+  if (inp) setTimeout(() => inp.focus(), 50);
+};
+window.closeCleanSearch = function() {
+  const ov = document.getElementById("cleanSearchOverlay");
+  if (ov) ov.classList.remove("open");
+};
+window.clearCleanSearch = function() {
+  const inp = document.getElementById("cleanSearchInput");
+  const grid = document.getElementById("cleanSearchGrid");
+  const st = document.getElementById("cleanSearchStatus");
+  if (inp) { inp.value = ""; inp.focus(); }
+  if (grid) grid.innerHTML = "";
+  if (st) st.textContent = "Type a word to search...";
+};
+window.runCleanSearch = function(raw) {
+  const q = (raw || "").trim().toLowerCase();
+  const grid = document.getElementById("cleanSearchGrid");
+  const st = document.getElementById("cleanSearchStatus");
+  if (!q) {
     if (grid) grid.innerHTML = "";
     if (st) st.textContent = "Type a word to search...";
-  };
-  window._doCleanSearch = function runCleanSearch(raw) {
-    const q = raw.trim().toLowerCase();
-    const grid = document.getElementById("cleanSearchGrid");
-    const st = document.getElementById("cleanSearchStatus");
-    if (!q) {
-      if (grid) grid.innerHTML = "";
-      if (st) st.textContent = "Type a word to search...";
-      return;
-    }
-    const _db = window.db || (typeof db !== "undefined" ? db : null); if (!_db) {
-      if (st) st.textContent = "Database still loading — try again in a second...";
-      return;
-    }
+    return;
+  }
+  const _db = window.db || (typeof db !== "undefined" ? db : null);
+  if (!_db) {
+    if (st) st.textContent = "Database still loading — try again in a second...";
+    return;
+  }
+  try {
     const seen = new Set();
     const rows = [];
     const s1 = _db.prepare("SELECT id, headword, pos, zoega_def, mod_def, cleasby_def FROM lemmas WHERE lower(headword) LIKE ? OR lower(norm_headword) LIKE ? ORDER BY sort_key, headword LIMIT 100");
@@ -1875,54 +1875,30 @@ window.openFullscreenView = function(v) {
       }
       s2.free();
     }
-    if (st) st.textContent = rows.length ? (rows.length + " matches for \"" + raw.trim() + "\"") : ("No matches for \"" + raw.trim() + "\"");
+    if (st) st.textContent = rows.length ? (rows.length + " matches for '" + raw.trim() + "'") : ("No matches for '" + raw.trim() + "'");
     if (grid) {
       grid.innerHTML = rows.map(r => {
         const rawDef = (r.zoega_def || r.mod_def || r.cleasby_def || "").replace(/<[^>]*>/g, "");
         const shortDef = rawDef.length > 52 ? rawDef.slice(0, 49) + "..." : rawDef;
-        return '<div class="cs-card" data-id="' + r.id + '"><div style="font-weight:700;color:#ffd27d;font-size:15px;">' + (r.headword || "") + ' <span style="font-size:11px;color:#c9a66b;font-weight:400;">' + (r.pos || "") + '</span></div><div style="font-size:12px;color:#e6c088;margin-top:2px;">' + shortDef + '</div></div>';
+        return '<div class="cs-card" onclick="selectCleanResult(' + r.id + ')"><div style="font-weight:700;color:#ffd27d;font-size:15px;">' + (r.headword || "") + ' <span style="font-size:11px;color:#c9a66b;font-weight:400;">' + (r.pos || "") + '</span></div><div style="font-size:12px;color:#e6c088;margin-top:2px;">' + shortDef + '</div></div>';
       }).join("");
-      grid.querySelectorAll(".cs-card").forEach(el => {
-        el.addEventListener("click", () => {
-          closeCleanSearch();
-          if (typeof openEntry === "function") openEntry(Number(el.dataset.id)); if (typeof openFullScreenView === "function") openFullScreenView("entry");
-        });
-      });
     }
+  } catch (err) {
+    if (st) st.textContent = "Search error: " + err.message;
   }
-  function attachCleanInput() {
-    const inp = document.getElementById("cleanSearchInput");
-    if (inp && !inp._csBound) {
-      inp._csBound = true;
-      inp.addEventListener("input", e => {
-        clearTimeout(timer);
-        timer = setTimeout(() => runCleanSearch(e.target.value), 160);
-      });
-    }
-  }
-  attachCleanInput();
-  document.addEventListener("DOMContentLoaded", () => {
-    attachCleanInput();
-    const inp = document.getElementById("cleanSearchInput");
-    if (inp) {
-      inp.addEventListener("input", e => {
-        clearTimeout(timer);
-        timer = setTimeout(() => runCleanSearch(e.target.value), 160);
-      });
-    }
-  });
-})();
-</script>
-
-
-<script>
+};
+window.selectCleanResult = function(id) {
+  closeCleanSearch();
+  if (typeof openEntry === "function") openEntry(id);
+  if (typeof openFullScreenView === "function") openFullScreenView("entry");
+};
 window.addEventListener("load", function() {
   if (typeof window.openFullScreenView === "function") {
     const _origOFSV = window.openFullScreenView;
     window.openFullScreenView = function(v) {
       if (v === "search") {
         if (typeof closeFullScreenView === "function") closeFullScreenView();
-        if (typeof openCleanSearch === "function") openCleanSearch();
+        openCleanSearch();
         return;
       }
       return _origOFSV.apply(this, arguments);
@@ -1930,6 +1906,5 @@ window.addEventListener("load", function() {
   }
 });
 </script>
-
 </body>
 </html>
