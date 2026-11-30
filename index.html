@@ -1039,6 +1039,28 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   </div>
 </div>
 
+<div id="skaldicCard" class="card-box" style="display:none;margin-top:8px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong style="color:#f4d28c;font-size:15px;">Skáldic Meter &amp; Prosody Scanner</strong>
+    <button type="button" onclick="clearAllCardsToHome()" style="background:none;border:1px solid #5c3f21;color:#d6b87a;border-radius:6px;padding:2px 8px;cursor:pointer;">✕</button>
+  </div>
+  <div style="margin:0 0 10px 0;padding:8px 10px;border-left:2px solid #8a6531;background:rgba(26,19,8,0.7);color:#e6be73;font-size:12px;line-height:1.45;">
+    <strong>Old Norse Rules:</strong> All vowels alliterate with any other vowel (<em>alla raddstafi</em>), while <strong>sk-</strong>, <strong>sp-</strong>, and <strong>st-</strong> alliterate only with themselves. In <em>dróttkvætt</em>, odd lines take 2 alliterating staves (<em>stuðlar</em>) + half-rhyme (<em>skothending</em>), and even lines take 1 head-stave (<em>höfuðstafr</em>) + full rhyme (<em>aðalhending</em>).
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:8px;">
+    <button id="mDrótt" type="button" onclick="setSkaldicMeter('dróttkvætt')" style="flex:1;padding:7px 4px;border-radius:7px;border:1px solid #d6b87a;background:#3a2310;color:#f4d28c;font-size:12px;font-weight:bold;cursor:pointer;">Dróttkvætt</button>
+    <button id="mForn" type="button" onclick="setSkaldicMeter('fornyrðislag')" style="flex:1;padding:7px 4px;border-radius:7px;border:1px solid #5c3f21;background:#1c1008;color:#d6b87a;font-size:12px;font-weight:bold;cursor:pointer;">Fornyrðislag</button>
+    <button id="mLjóð" type="button" onclick="setSkaldicMeter('ljóðaháttr')" style="flex:1;padding:7px 4px;border-radius:7px;border:1px solid #5c3f21;background:#1c1008;color:#d6b87a;font-size:12px;font-weight:bold;cursor:pointer;">Ljóðaháttr</button>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+    <button type="button" onclick="loadSkaldicSample('drott')" style="padding:4px 8px;border-radius:6px;border:1px solid #5c3f21;background:#241409;color:#d6b87a;font-size:11px;cursor:pointer;">Sample: Egill (Dróttkvætt)</button>
+    <button type="button" onclick="loadSkaldicSample('forn')" style="padding:4px 8px;border-radius:6px;border:1px solid #5c3f21;background:#241409;color:#d6b87a;font-size:11px;cursor:pointer;">Sample: Vǫluspá (Fornyrðislag)</button>
+    <button type="button" onclick="loadSkaldicSample('ljod')" style="padding:4px 8px;border-radius:6px;border:1px solid #5c3f21;background:#241409;color:#d6b87a;font-size:11px;cursor:pointer;">Sample: Hávamál (Ljóðaháttr)</button>
+  </div>
+  <textarea id="skaldicInput" rows="4" oninput="runSkaldicAnalyzer()" placeholder="Enter Old Norse verse lines..." style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #5c3f21;background:#160c06;color:#f5e6c8;font-size:14px;line-height:1.4;margin-bottom:8px;"></textarea>
+  <div id="skaldicResults" style="display:flex;flex-direction:column;gap:6px;"></div>
+</div>
+
 <div id="helpCard" class="card-box" style="display:none;margin-top:8px;">
   <div id="helpMenu" style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;color:#f3dcb8;">
     <div onclick="openHelpTopic('search')" style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:10px 12px;cursor:pointer;">
@@ -1761,32 +1783,101 @@ function setSkaldicMeter(m) {
   });
   runSkaldicAnalyzer();
 }
-function runSkaldicAnalyzer() {
+function loadSkaldicSample(kind) {
+  var inp = document.getElementById('skaldicInput');
+  if (!inp) return;
+  if (kind === 'forn') {
+    setSkaldicMeter('fornyrðislag');
+    inp.value = "Ár var alda\nþar er Ymir byggði\nvara sandr né sær\nné svalar unnir";
+  } else if (kind === 'ljod') {
+    setSkaldicMeter('ljóðaháttr');
+    inp.value = "Deyr fé,\ndeyja frændr,\ndeyr sjalfr it sama";
+  } else {
+    setSkaldicMeter('dróttkvætt');
+    inp.value = "Þat mælti mín móðir,\nat mér skyldi kaupa\nfley ok fagrar árar,\nfara á brott með víkingum";
+  }
+  runSkaldicAnalyzer();
+}
+
+function runSkaldicAnalyzer(){
   var ta = document.getElementById('skaldicInput'), out = document.getElementById('skaldicResults');
   if (!ta || !out) return;
-  var lines = ta.value.trim().split(/\n+|\s*\/\s*/).map(function(s){return s.trim();}).filter(Boolean);
-  var m = window._skaldicMeter || 'drottkvaett';
-  out.innerHTML = lines.map(function(line, i) {
-    var words = line.split(/\s+/);
-    var syl = (line.toLowerCase().match(/(?:au|ei|ey|[aáeéiíoóuúyýǫøæœ])/g) || []).length;
-    var tgt = m==='drottkvaett' ? '6' : (m==='fornyrdislag' ? '4-5' : (i%3===2 ? '5-6' : '4'));
-    var ok = m==='drottkvaett' ? syl===6 : (syl>=4 && syl<=6);
+  var lines = ta.value.trim().split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
+  var m = window.SKALDIC_METER || 'dróttkvætt';
+  var VOWELS = /^[aeiouyáéíóúýæøǫœ]/;
+
+  function allitKey(w) {
+    var c = w.toLowerCase().replace(/^[^a-zðþæøǫœáéíóúý]+/g, '');
+    if (!c) return '';
+    if (VOWELS.test(c)) return 'VOWEL';
+    if (/^(sk|sp|st)/.test(c)) return c.slice(0, 2);
+    return c.charAt(0);
+  }
+
+  function stressedRhyme(w) {
+    var c = w.toLowerCase().replace(/[^a-zðþæøǫœáéíóúý]/g, '');
+    var mRes = c.match(/^[^aeiouyáéíóúýæøǫœ]*([aeiouyáéíóúýæøǫœ]+)([bcdfghjklmnpqrstvwxzðþ]+)/);
+    if (!mRes) return null;
+    var vv = mRes.slice(1, 2).join('');
+    var cc = mRes.slice(2, 3).join('');
+    return { v: vv, c: cc, full: vv + cc };
+  }
+
+  out.innerHTML = lines.map(function(line, idx){
+    var words = line.split(/\s+/).filter(Boolean);
+    var syl = (line.toLowerCase().match(/(?:au|ei|ey|[aeiouyáéíóúýæøǫœ])/g) || []).length;
+    var isOddLine = (idx % 2 === 0);
+    var isLjodFull = (m === 'ljóðaháttr' && idx % 3 === 2);
+
+    var tgt = m === 'dróttkvætt' ? '6' : (m === 'fornyrðislag' ? '4–5' : (isLjodFull ? '5–7' : '4'));
+    var ok = m === 'dróttkvætt' ? (syl >= 6 && syl <= 7) : (m === 'fornyrðislag' ? (syl >= 4 && syl <= 6) : (isLjodFull ? (syl >= 5 && syl <= 8) : (syl >= 3 && syl <= 5)));
+
     var allit = '';
-    if (i%2===0 && i+1<lines.length) {
-      var ak = function(w){ var x=w.toLowerCase().replace(/^[^a-záéíóúýǫøæœðþ]+/,''); return /^[aáeéiíoóuúyýǫøæœ]/.test(x)?'V':(/^(sk|sp|st)/.test(x)?x.slice(0,2):x.charAt(0)); };
-      var k1 = words.map(ak).filter(Boolean), k2 = lines[i+1].split(/\s+/).map(ak).filter(Boolean);
-      var sh = k1.filter(function(k){return k2.indexOf(k)!==-1;});
-      allit = sh.length ? 'Allit: ' + (sh[0]==='V'?'vowel':sh[0]+'-') : 'No allit';
+    if (isLjodFull) {
+      var keys = words.map(allitKey).filter(Boolean);
+      var counts = {};
+      keys.forEach(function(k){ counts[k] = (counts[k] || 0) + 1; });
+      var hit = Object.keys(counts).find(function(k){ return counts[k] >= 2; });
+      allit = hit ? ('Self-allit (' + (hit === 'VOWEL' ? 'vowel' : hit + '-') + ')') : 'No self-allit';
+    } else {
+      var partnerIdx = isOddLine ? idx + 1 : idx - 1;
+      if (partnerIdx >= 0 && partnerIdx < lines.length) {
+        var k1 = words.map(allitKey).filter(Boolean);
+        var k2 = lines.slice(partnerIdx, partnerIdx + 1).join('').split(/\s+/).map(allitKey).filter(Boolean);
+        var shared = k1.filter(function(k){ return k2.indexOf(k) !== -1; });
+        allit = shared.length ? ('Allit: ' + (shared.at(0) === 'VOWEL' ? 'vowel' : shared.at(0) + '-')) : 'No allit';
+      } else {
+        allit = 'Add pair line';
+      }
     }
-    var stems = words.map(function(w){ var x=w.toLowerCase().match(/([aáeéiíoóuúyýǫøæœ]+)([bcdfghjklmnpqrstvwxzðþ]+)/); return x?{w:w,v:x[1],c:x[2]}:null; }).filter(Boolean);
-    var rh = [];
-    for (var a=0;a<stems.length;a++) for (var b=a+1;b<stems.length;b++) if (stems[a].c===stems[b].c) rh.push(stems[a].w+'/'+stems[b].w+' ('+(stems[a].v===stems[b].v?'aðal':'skot')+')');
-    return '<div style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:8px 10px;font-size:13px;"><div style="display:flex;justify-content:space-between;color:#ffd28d;font-weight:bold;"><span>'+(i+1)+'. '+line+'</span><span style="color:'+(ok?'#9be082':'#f0b875')+';">'+syl+' syl (tgt '+tgt+')</span></div><div style="font-size:12px;color:#d6b88d;margin-top:3px;">'+(allit?allit+' · ':'')+'Hendingar: '+(rh.join(', ')||'none')+'</div></div>';
+
+    var rhymes = words.map(stressedRhyme).filter(Boolean);
+    var hendingLabel = 'none';
+    for (var a = 0; a < rhymes.length; a++) {
+      for (var b = a + 1; b < rhymes.length; b++) {
+        if (rhymes.at(a).c === rhymes.at(b).c) {
+          if (rhymes.at(a).v === rhymes.at(b).v) {
+            hendingLabel = 'aðalhending (-' + rhymes.at(a).full + ')';
+            break;
+          } else if (hendingLabel === 'none') {
+            hendingLabel = 'skothending (-' + rhymes.at(a).full + ' / -' + rhymes.at(b).full + ')';
+          }
+        }
+      }
+      if (hendingLabel.indexOf('aðalhending') === 0) break;
+    }
+
+    var roleTag = m === 'dróttkvætt' ? (isOddLine ? ' · Odd (stuðlar + skot.)' : ' · Even (höfuðstafr + aðal.)') : '';
+    return '<div style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:8px 10px;font-size:13px;">'
+      + '<div style="display:flex;justify-content:space-between;color:#f4d28c;font-weight:bold;"><span>' + line + '</span>'
+      + '<span style="color:' + (ok ? '#7ed957' : '#e6be73') + '">' + syl + '/' + tgt + ' syl</span></div>'
+      + '<div style="font-size:12px;color:#d6b87a;margin-top:3px;">' + allit + ' · Hending: ' + hendingLabel + roleTag + '</div></div>';
   }).join('');
 }
+
 var _origOpenFS = window.openFullscreenView;
 function clearAllCardsToHome() {
-  ['mainArea','detailCard','listCard','helpCard','translateCard','futharkCard','bindruneCard'].forEach(function(id) {
+  ['mainArea','detailCard','listCard','helpCard','translateCard','futharkCard','bindruneCard','skaldicCard'].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
@@ -1809,7 +1900,7 @@ window.openFullscreenView = function(v) {
   if (typeof nPS === 'function') nPS(v);
   if (v === 'translate') {
     document.getElementById('fsTitle').textContent = 'Skáldic Meter';
-    if (tc) tc.style.display = 'flex';
+    var sc = document.getElementById('skaldicCard'); if (sc) sc.style.display = 'flex';
     var inp = document.getElementById('skaldicInput');
     if (inp) setTimeout(function(){inp.focus();}, 50);
   }
