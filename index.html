@@ -945,7 +945,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   z-index: 20;
 }
 </style>
-<div id="homeVersionFooter">ver 4.95</div>
+<div id="homeVersionFooter">ver 4.96</div>
 <div id="fullScreenPage">
   <div id="fsTopBar">
     <span id="fsTitle">Old Norse</span>
@@ -1153,7 +1153,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?v=72"></script>
-  <script src="app.js?v=4.95"></script>
+  <script src="app.js?v=4.96"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1208,7 +1208,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=4.95'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=4.96'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1274,10 +1274,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=4.95 in background
+    // 2. Fetch fresh index.html and app.js?v=4.96 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=4.95?t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=4.96?t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -1858,17 +1858,25 @@ window.runCleanSearch = function(raw) {
   try {
     const seen = new Set();
     const rows = [];
-    const s1 = _db.prepare("SELECT id, headword, pos, zoega_def, mod_def, cleasby_def FROM lemmas WHERE lower(headword) LIKE ? OR lower(norm_headword) LIKE ? ORDER BY sort_key, headword LIMIT 100");
+    const s1 = _db.prepare("SELECT * FROM lemmas WHERE lower(headword) LIKE ? OR lower(norm_headword) LIKE ? ORDER BY sort_key, headword LIMIT 100");
     s1.bind([q + "%", q + "%"]);
     while (s1.step()) {
       const r = s1.getAsObject();
       if (!seen.has(r.id)) { seen.add(r.id); rows.push(r); }
     }
     s1.free();
+    try {
+      const sWf = _db.prepare("SELECT DISTINCT l.* FROM wordforms w JOIN lemmas l ON l.id = w.lemma_id WHERE lower(w.form) LIKE ? ORDER BY l.sort_key, l.headword LIMIT 60");
+      sWf.bind([q + "%"]);
+      while (sWf.step()) {
+        const r = sWf.getAsObject();
+        if (!seen.has(r.id)) { seen.add(r.id); rows.push(r); }
+      }
+      sWf.free();
+    } catch (e) {}
     if (q.length >= 2 && rows.length < 100) {
-      const s2 = _db.prepare("SELECT id, headword, pos, zoega_def, mod_def, cleasby_def FROM lemmas WHERE lower(zoega_def) LIKE ? OR lower(mod_def) LIKE ? OR lower(cleasby_def) LIKE ? ORDER BY sort_key, headword LIMIT 80");
-      const pat = "%" + q + "%";
-      s2.bind([pat, pat, pat]);
+      const s2 = _db.prepare("SELECT * FROM lemmas WHERE lower(coalesce(zoega_def,'') || ' ' || coalesce(cleasby_def,'') || ' ' || coalesce(onp_def,'')) LIKE ? ORDER BY sort_key, headword LIMIT 80");
+      s2.bind(["%" + q + "%"]);
       while (s2.step()) {
         const r = s2.getAsObject();
         if (!seen.has(r.id)) { seen.add(r.id); rows.push(r); }
@@ -1878,7 +1886,7 @@ window.runCleanSearch = function(raw) {
     if (st) st.textContent = rows.length ? (rows.length + " matches for '" + raw.trim() + "'") : ("No matches for '" + raw.trim() + "'");
     if (grid) {
       grid.innerHTML = rows.map(r => {
-        const rawDef = (r.zoega_def || r.mod_def || r.cleasby_def || "").replace(/<[^>]*>/g, "");
+        const rawDef = (r.zoega_def || r.cleasby_def || r.onp_def || "").replace(/<[^>]*>/g, "");
         const shortDef = rawDef.length > 52 ? rawDef.slice(0, 49) + "..." : rawDef;
         return '<div class="cs-card" onclick="selectCleanResult(' + r.id + ')"><div style="font-weight:700;color:#ffd27d;font-size:15px;">' + (r.headword || "") + ' <span style="font-size:11px;color:#c9a66b;font-weight:400;">' + (r.pos || "") + '</span></div><div style="font-size:12px;color:#e6c088;margin-top:2px;">' + shortDef + '</div></div>';
       }).join("");
