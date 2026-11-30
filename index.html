@@ -718,6 +718,10 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   #mainArea { position: relative !important; top: 0 !important; transform: none !important; margin-top: 8px !important; }
   
 }
+
+#searchBarDrawer, #searchToggleBtn, [onclick*="openFullScreenView('search')"], [onclick*='openFullScreenView("search")'] {
+  display: none !important;
+}
 </style>
 <style>
 #runeToolsRow { position: relative !important; z-index: 5 !important; margin: 10px auto 14px !important; }
@@ -911,7 +915,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   z-index: 20;
 }
 </style>
-<div id="homeVersionFooter">ver 4.89</div>
+<div id="homeVersionFooter">ver 4.90</div>
 <div id="fullScreenPage">
   <div id="fsTopBar">
     <span id="fsTitle">Old Norse</span>
@@ -1119,7 +1123,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?v=72"></script>
-  <script src="app.js?v=4.89"></script>
+  <script src="app.js?v=4.90"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1174,7 +1178,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=4.89'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=4.90'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1240,10 +1244,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=4.89 in background
+    // 2. Fetch fresh index.html and app.js?v=4.90 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=4.89?t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=4.90?t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -1550,7 +1554,6 @@ function toggleBindrune() {
 }
 
 </script>
-<script>window.addEventListener("load",function(){if(typeof window.renderList==="function"){const o=window.renderList;window.renderList=function(){const r=o.apply(this,arguments);const q=(document.getElementById("searchBox")||{}).value.trim();const _inS=((document.getElementById("fullTitle")||{}).textContent==="Search Dictionary");if(!_inS&&q)openFullScreenView("letter","Matches for "+q);else if(_inS){const lc=document.getElementById("listCard");if(lc)lc.style.display=q?"block":"none";}return r;};}});</script>
 <script>window.openFullScreenView=function(v,t){var fs=document.getElementById("fullScreenPage"),fb=document.getElementById("fsBody"),ft=document.getElementById("fsTitle"),ma=document.getElementById("mainArea"),ao=document.getElementById("carvedAlphaOverlay"),rt=document.getElementById("root"),hv=document.getElementById("homeVersionFooter"),ids=["searchBarDrawer","subStatus","futharkCard","bindruneCard","helpCard","listCard","detailCard"];if(v==="home"){if(fs)fs.classList.remove("active");if(rt)rt.style.display="";if(ma)ma.style.display="none";if(ao)ao.style.display="flex";if(hv)hv.style.display="block";document.body.style.backgroundImage="";ids.forEach(function(id){var e=document.getElementById(id);if(e){e.style.display="none";if(ma&&e.parentElement!==ma)ma.appendChild(e)}});var sb=document.getElementById("searchBox");if(sb&&!document.body.classList.contains("active"))sb.value="";return}if(fb)ids.forEach(function(id){var e=document.getElementById(id);if(e&&e.parentElement!==fb)fb.appendChild(e)});var m={search:"Search Dictionary",grammar:"Grammar",futhark:"Younger Fuþark",bindrune:"Bindrunes",help:"Help & Guide",letter:t||"Dictionary Entries",entry:t||"Dictionary Entry"};if(ft)ft.textContent=t||m[v]||"Old Norse";["searchBarDrawer","subStatus","futharkCard","bindruneCard","helpCard","listCard","detailCard"].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none"});if(v==="search"){var sd=document.getElementById("searchBarDrawer"),sb=document.getElementById("searchBox"),lc=document.getElementById("listCard"),st=document.getElementById("subStatus");if(sd)sd.style.display="flex";if(st){fb.appendChild(st);st.style.display="";}if(lc){fb.appendChild(lc);lc.style.display=(sb&&sb.value.trim())?"block":"none";}if(sb)setTimeout(()=>sb.focus(),40);}else if(v==="grammar"){if(typeof openGrammarTool==="function")openGrammarTool();var dc=document.getElementById("detailCard");if(dc)dc.style.display="block"}else if(v==="futhark"){var fc=document.getElementById("futharkCard"),fg=document.getElementById("futharkGrid");if(fc){fc.style.display="none";if(typeof toggleYoungerFuthark==="function")toggleYoungerFuthark();fc.style.display="flex";fc.style.flexDirection="column";}if(fg){fg.style.marginTop="auto";fg.style.paddingTop="12px";}}else if(v==="bindrune"){var bc=document.getElementById("bindruneCard");if(bc){bc.style.display="none";if(typeof toggleBindrune==="function")toggleBindrune();bc.style.display="block";}}else if(v==="help"){var hc=document.getElementById("helpCard");if(hc)hc.style.display="block"}else if(v==="letter"){var lc=document.getElementById("listCard"),st=document.getElementById("subStatus");if(lc)lc.style.display="block";if(st&&st.textContent.trim())st.style.display="block"}else if(v==="entry"){var dc=document.getElementById("detailCard");if(dc)dc.style.display="block"}if(ao)ao.style.display="none";if(hv)hv.style.display="none";if(rt)rt.style.display="none";document.body.style.backgroundImage="none";document.body.style.backgroundColor="#140b05";if(fs)fs.classList.add("active")};</script>
 <script>
 (function bindTopNavFullScreen() {
