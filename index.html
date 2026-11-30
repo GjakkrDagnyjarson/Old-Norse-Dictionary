@@ -1521,8 +1521,19 @@ function drawBindrune(runes) {
     var def = H_RUNES[r];
     var prev = i > 0 ? H_RUNES[list[i - 1]] : null;
     // Fuse adjacent stave-bearing runes onto the shared vertical stave when branches don't collide
-    var shareStave = prev && def.hasStave && prev.hasStave && prev.segs.every(s => s[0] <= 0 && s[2] <= 0);
-    if (i > 0 && !shareStave) x += prev.w;
+    if (i > 0 && prev) {
+      var prevRightMax = Math.max(0, ...prev.segs.flat());
+      var currLeftMin  = Math.min(0, ...def.segs.flat());
+      var prevHasRight = prevRightMax > 0;
+      var currHasLeft  = currLeftMin < 0;
+      if (def.hasStave && prev.hasStave && (!prevHasRight || !currHasLeft)) {
+        x += 0;
+      } else if (!prev.hasStave || !def.hasStave) {
+        x += 14;
+      } else {
+        x += Math.max(14, Math.min(prevRightMax, Math.abs(currLeftMin)) + 2);
+      }
+    }
     items.push({ x, def });
   }
   var totalW = Math.max(120, x + items[items.length - 1].def.w + 18);
