@@ -1877,7 +1877,7 @@ window.openFullscreenView = function(v) {
   if (tc) tc.style.display = 'none';
   if (typeof nPS === 'function') nPS(v);
   if (v === 'translate') {
-    document.getElementById('fsTitle').textContent = 'Skáldic Meter';
+    if(typeof openSkaldicOverlay==='function'){openSkaldicOverlay();return;}document.getElementById('fsTitle').textContent='Skáldic Meter';
     var sc = document.getElementById('skaldicCard'); if (sc) { sc.style.display = 'flex'; sc.style.flexDirection = 'column'; var _fb = document.getElementById('fsBody'); if (_fb && sc.parentElement !== _fb) _fb.appendChild(sc); }
     var inp = document.getElementById('skaldicInput');
     if (inp) setTimeout(function(){inp.focus();}, 50);
