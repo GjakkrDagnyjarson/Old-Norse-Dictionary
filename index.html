@@ -911,7 +911,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   z-index: 20;
 }
 </style>
-<div id="homeVersionFooter">ver 4.85</div>
+<div id="homeVersionFooter">ver 4.86</div>
 <div id="fullScreenPage">
   <div id="fsTopBar">
     <span id="fsTitle">Old Norse</span>
@@ -977,7 +977,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   <button id="bindruneBtn" class="nav-btn" onclick="toggleBindrune()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">ᛉ Bindrunes</button>
   <button id="helpBtn" class="nav-btn" onclick="toggleHelpCard()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Help</button>
 </div>
-<div id="searchBarDrawer" style="display:none;align-items:center;gap:6px;width:100%;margin:6px auto 2px;box-sizing:border-box;"><button id="homeBtn" class="nav-btn" style="display:none">Home</button><input id="searchBox" type="search" placeholder="Search Old Norse..." autocomplete="off" / autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button id="clearSearchBtn" class="nav-btn" onclick="var sb=document.getElementById('searchBox');if(sb){sb.value='';sb.dispatchEvent(new Event('input'));sb.focus();}var lc=document.getElementById('listCard'),st=document.getElementById('subStatus');if(lc)lc.style.display='none';if(st)st.style.display='none';" style="padding:6px 12px;font-size:13px;white-space:nowrap;">Clear</button></div>
+<div id="searchBarDrawer" style="display:none;align-items:center;gap:6px;width:100%;margin:6px auto 2px;box-sizing:border-box;"><button id="homeBtn" class="nav-btn" style="display:none">Home</button><input id="searchBox" type="text" placeholder="Search Old Norse..." autocomplete="off" / autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button id="clearSearchBtn" class="nav-btn" onclick="var sb=document.getElementById('searchBox');if(sb){sb.value='';sb.dispatchEvent(new Event('input'));sb.focus();}var lc=document.getElementById('listCard'),st=document.getElementById('subStatus');if(lc)lc.style.display='none';if(st)st.style.display='none';" style="padding:6px 12px;font-size:13px;white-space:nowrap;">Clear</button></div>
   <div id="subStatus" style="display:none">Loading Old Norse database...</div>
   <div id="mainArea">
 <div id="futharkCard" class="card-box" style="display:none;margin-top:8px;">
@@ -1119,7 +1119,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?v=72"></script>
-  <script src="app.js?v=4.85"></script>
+  <script src="app.js?v=4.86"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1174,7 +1174,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=4.85'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=4.86'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1240,10 +1240,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=4.85 in background
+    // 2. Fetch fresh index.html and app.js?v=4.86 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=4.85?t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=4.86?t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {

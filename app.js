@@ -73,7 +73,16 @@ function renderList(rows) {
   RENDERED_COUNT = 0;
   $('detailCard').style.display = 'none';
   $('homeBtn').style.display = 'inline-block';
-  $('root').classList.add('open');
+  const _inFullSearch = (document.getElementById('fullTitle') || {}).textContent === 'Search Dictionary';
+  if (!_inFullSearch) {
+    $('root').classList.add('open');
+  } else {
+    const _fb = document.getElementById('fullBody');
+    const _st = document.getElementById('subStatus');
+    const _lc = document.getElementById('listCard');
+    if (_fb && _st && _st.parentElement !== _fb) _fb.appendChild(_st);
+    if (_fb && _lc && _lc.parentElement !== _fb) _fb.appendChild(_lc);
+  }
   $('listCard').style.display = 'block';
   $('listCard').scrollTop = 0;
   $('listCard').innerHTML = rows.length ? '' : '<div class="word-row"><span class="wr-sub">No entries found.</div>';

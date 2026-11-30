@@ -1,4 +1,4 @@
-const CACHE_NAME = 'old-norse-v4.85';
+const CACHE_NAME = 'old-norse-v4.86';
 const ASSETS = ['./', './index.html', './app.js?v=4.85', './manifest.json'];
 
 self.addEventListener('install', event => {
