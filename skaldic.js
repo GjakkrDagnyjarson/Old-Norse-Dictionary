@@ -90,7 +90,7 @@
       var fullLjod = (meter === 'ljóðaháttr' && idx % 3 === 2);
       var tgt = meter === 'dróttkvætt' ? '6' : (meter === 'fornyrðislag' ? '4–5' : (fullLjod ? '5–7' : '4'));
       var ok = meter === 'dróttkvætt' ? (syl >= 6 && syl <= 7) : (meter === 'fornyrðislag' ? (syl >= 4 && syl <= 6) : (fullLjod ? (syl >= 5 && syl <= 8) : (syl >= 3 && syl <= 5)));
-      var allit = '';
+      var ok = meter === 'dróttkvætt' ? (syl >= 6 && syl <= 7) : (meter === 'fornyrðislag' ? (syl >= 4 && syl <= 6) : (fullLjod ? (syl >= 5 && syl <= 8) : (syl >= 3 && syl <= 5)));
       if (fullLjod) {
         var ks = words.map(aKey).filter(Boolean);
         for (var i = 0; i < ks.length; i++) {
