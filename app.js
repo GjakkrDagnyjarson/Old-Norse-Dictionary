@@ -200,6 +200,7 @@ function fmtRawDef(txt) {
   return esc(txt).replace(/\s+(\d+\.)\s+/g, "<br><b>$1</b> ");
 }
 
+window.openEntry = openEntry;
 function openEntry(id, matchedForm = '') {
   const stmt = db.prepare("SELECT * FROM lemmas WHERE id = ?");
   stmt.bind([id]);
@@ -320,7 +321,7 @@ window.onerror = (m, u, l) => { const st = $("subStatus"); if (st) { st.style.di
     } else {
       buf = raw.buffer;
     }
-    db = new SQL.Database(new Uint8Array(buf));
+    db = window.db = new SQL.Database(new Uint8Array(buf));
     st.style.display = 'none'; st.textContent = '';
     if (window._pendingSearch) {
       const pq = window._pendingSearch;
