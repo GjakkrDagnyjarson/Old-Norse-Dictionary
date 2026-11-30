@@ -11,15 +11,19 @@
       + '  <strong style="color:#f4d28c;font-size:18px;">Skáldic Meter</strong>'
       + '  <button type="button" id="skFreshClose" style="padding:6px 14px;border-radius:8px;border:1px solid #d6b87a;background:#2b180b;color:#f4d28c;font-size:14px;font-weight:bold;cursor:pointer;">← Home</button>'
       + '</div>'
-      + '<div style="display:flex;gap:6px;margin-bottom:8px;">'
-      + '  <button type="button" data-m="dróttkvætt" class="sk-m-btn" style="flex:1;padding:8px 4px;border-radius:8px;border:1px solid #d6b87a;background:#3a2310;color:#f4d28c;font-size:12px;font-weight:bold;cursor:pointer;">Dróttkvætt</button>'
-      + '  <button type="button" data-m="fornyrðislag" class="sk-m-btn" style="flex:1;padding:8px 4px;border-radius:8px;border:1px solid #5c3f21;background:#1c1008;color:#d6b87a;font-size:12px;font-weight:bold;cursor:pointer;">Fornyrðislag</button>'
-      + '  <button type="button" data-m="ljóðaháttr" class="sk-m-btn" style="flex:1;padding:8px 4px;border-radius:8px;border:1px solid #5c3f21;background:#1c1008;color:#d6b87a;font-size:12px;font-weight:bold;cursor:pointer;">Ljóðaháttr</button>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">'
+      + '  <button type="button" data-m="dróttkvætt" class="sk-m-btn" style="flex:1 1 30%;padding:8px 4px;border-radius:8px;border:1px solid #d6b87a;background:#3a2310;color:#f4d28c;font-size:12px;font-weight:bold;cursor:pointer;">Dróttkvætt</button>'
+      + '  <button type="button" data-m="fornyrðislag" class="sk-m-btn" style="flex:1 1 30%;padding:8px 4px;border-radius:8px;border:1px solid #5c3f21;background:#1c1008;color:#d6b87a;font-size:12px;font-weight:bold;cursor:pointer;">Fornyrðislag</button>'
+      + '  <button type="button" data-m="ljóðaháttr" class="sk-m-btn" style="flex:1 1 30%;padding:8px 4px;border-radius:8px;border:1px solid #5c3f21;background:#1c1008;color:#d6b87a;font-size:12px;font-weight:bold;cursor:pointer;">Ljóðaháttr</button>'
+      + '  <button type="button" data-m="flyting" class="sk-m-btn" style="flex:1 1 45%;padding:8px 4px;border-radius:8px;border:1px solid #5c3f21;background:#1c1008;color:#d6b87a;font-size:12px;font-weight:bold;cursor:pointer;">Flyting (Senna)</button>'
+      + '  <button type="button" data-m="gamanvísa" class="sk-m-btn" style="flex:1 1 45%;padding:8px 4px;border-radius:8px;border:1px solid #5c3f21;background:#1c1008;color:#d6b87a;font-size:12px;font-weight:bold;cursor:pointer;">Gamanvísa</button>'
       + '</div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">'
       + '  <button type="button" data-s="drott" class="sk-s-btn" style="padding:5px 9px;border-radius:6px;border:1px solid #5c3f21;background:#241409;color:#d6b87a;font-size:11px;cursor:pointer;">Sample: Egill (Dróttkvætt)</button>'
       + '  <button type="button" data-s="forn" class="sk-s-btn" style="padding:5px 9px;border-radius:6px;border:1px solid #5c3f21;background:#241409;color:#d6b87a;font-size:11px;cursor:pointer;">Sample: Vǫluspá (Fornyrðislag)</button>'
       + '  <button type="button" data-s="ljod" class="sk-s-btn" style="padding:5px 9px;border-radius:6px;border:1px solid #5c3f21;background:#241409;color:#d6b87a;font-size:11px;cursor:pointer;">Sample: Hávamál (Ljóðaháttr)</button>'
+      + '  <button type="button" data-s="flyt" class="sk-s-btn" style="padding:5px 9px;border-radius:6px;border:1px solid #5c3f21;background:#241409;color:#d6b87a;font-size:11px;cursor:pointer;">Sample: Lokasenna (Flyting)</button>'
+      + '  <button type="button" data-s="gaman" class="sk-s-btn" style="padding:5px 9px;border-radius:6px;border:1px solid #5c3f21;background:#241409;color:#d6b87a;font-size:11px;cursor:pointer;">Sample: Haraldr (Gamanvísa)</button>'
       + '</div>'
       + '<textarea id="skFreshInput" rows="4" placeholder="Enter Old Norse verse lines..." style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #8a6531;background:#1a0e07;color:#f5e6c8;font-size:15px;line-height:1.45;margin-bottom:10px;"></textarea>'
       + '<div id="skFreshOut" style="display:flex;flex-direction:column;gap:8px;padding-bottom:24px;"></div>';
@@ -55,6 +59,12 @@
     } else if (kind === 'ljod') {
       box.value = "Deyr fé,\ndeyja frændr,\ndeyr sjalfr it sama";
       setMeter('ljóðaháttr');
+    } else if (kind === 'flyt') {
+      box.value = "Þegi þú, Þórr!\nþess skaltu aldri\nítar ósvinnir of geta";
+      setMeter('flyting');
+    } else if (kind === 'gaman') {
+      box.value = "Sneið ek af Svíum\nsverði roðnu\nblóðugt benja\nbráð hrafni til";
+      setMeter('gamanvísa');
     } else {
       box.value = "Þat mælti mín móðir,\nat mér skyldi kaupa\nfley ok fagrar árar,\nfara á brott með víkingum";
       setMeter('dróttkvætt');
@@ -84,10 +94,10 @@
       var words = line.split(/\s+/).filter(Boolean);
       var syl = (line.toLowerCase().match(/(?:au|ei|ey|[aeiouyáéíóúýæøǫœ])/g) || []).length;
       var odd = (idx % 2 === 0);
-      var fullLjod = (meter === 'ljóðaháttr' && idx % 3 === 2);
-      var tgt = meter === 'dróttkvætt' ? '6' : (meter === 'fornyrðislag' ? '4–5' : (fullLjod ? '5–7' : '4'));
-      var ok = meter === 'dróttkvætt' ? (syl >= 6 && syl <= 7) : (meter === 'fornyrðislag' ? (syl >= 4 && syl <= 6) : (fullLjod ? (syl >= 5 && syl <= 8) : (syl >= 3 && syl <= 5)));
-      var ok = meter === 'dróttkvætt' ? (syl >= 6 && syl <= 7) : (meter === 'fornyrðislag' ? (syl >= 4 && syl <= 6) : (fullLjod ? (syl >= 5 && syl <= 8) : (syl >= 3 && syl <= 5)));
+      var fullLjod = ((meter === 'ljóðaháttr' || meter === 'flyting') && idx % 3 === 2);
+      var tgt = (meter === 'dróttkvætt' || meter === 'gamanvísa') ? '6' : (meter === 'fornyrðislag' ? '4–5' : (fullLjod ? '5–7' : '4'));
+      var ok = (meter === 'dróttkvætt' || meter === 'gamanvísa') ? (syl >= 6 && syl <= 7) : (meter === 'fornyrðislag' ? (syl >= 4 && syl <= 6) : (fullLjod ? (syl >= 5 && syl <= 8) : (syl >= 3 && syl <= 5)));
+      var ok = (meter === 'dróttkvætt' || meter === 'gamanvísa') ? (syl >= 6 && syl <= 7) : (meter === 'fornyrðislag' ? (syl >= 4 && syl <= 6) : (fullLjod ? (syl >= 5 && syl <= 8) : (syl >= 3 && syl <= 5)));
       if (fullLjod) {
         var ks = words.map(aKey).filter(Boolean);
         for (var i = 0; i < ks.length; i++) {
@@ -118,7 +128,7 @@
         }
         if (hTxt.indexOf('aðalhending') === 0) break;
       }
-      var tag = meter === 'dróttkvætt' ? (odd ? ' · Odd (stuðlar + skot.)' : ' · Even (höfuðstafr + aðal.)') : '';
+      var tag = (meter === 'dróttkvætt' || meter === 'gamanvísa') ? (odd ? ' · Odd (stuðlar + skot.)' : ' · Even (höfuðstafr + aðal.)') : '';
       return '<div style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:9px 11px;font-size:13px;">'
         + '<div style="display:flex;justify-content:space-between;color:#f4d28c;font-weight:bold;"><span>' + line + '</span>'
         + '<span style="color:' + (ok ? '#7ed957' : '#e6be73') + '">' + syl + '/' + tgt + ' syl</span></div>'
