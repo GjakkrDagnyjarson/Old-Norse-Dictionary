@@ -1636,7 +1636,7 @@ function toggleBindrune() {
     g.innerHTML = R16.map(function(x){
       var p = isS ? x[1] : x[0], q = isS ? x[0] : x[1];
       return "<button type=\"button\" onclick=\"insertFutharkRune('"+p+"')\" style=\"width:100%;background:#1c1008;border:1px solid #5c3f21;border-radius:6px;padding:6px 4px;text-align:center;cursor:pointer;font-family:inherit;\"><div style=\"font-size:20px;color:#ffd096;\">"+p+" <span style=\"font-size:15px;color:#b8925a;\">"+q+"</span></div><div style=\"color:#e6c088;font-weight:700;\">"+x[2]+"</div><div style=\"color:#a8895c;font-size:11px;\">"+x[3]+"</div></button>";
-    }).join("");
+    }).join("") + (rows.length > 400 ? `<div style="text-align:center;padding:12px;color:#8c8468;font-size:12px;">Showing first 400 of ${rows.length.toLocaleString()} entries</div>` : "");
   };
   window.toYoungerFuthark = function(t){
     var s = (t||"").toLowerCase().replace(/ng|nk/g,"\u16B4").replace(/ey|au|ei/g,function(m){return m==="au"?"\u16A2":"\u16C1"});
@@ -1885,7 +1885,8 @@ window.runCleanSearch = function(raw) {
     }
     if (st) st.textContent = rows.length ? (rows.length + " matches for '" + raw.trim() + "'") : ("No matches for '" + raw.trim() + "'");
     if (grid) {
-      grid.innerHTML = rows.map(r => {
+      const renderSlice = rows.slice(0, 400);
+      grid.innerHTML = renderSlice.map(r => {
         const rawDef = (r.zoega_def || r.cleasby_def || r.onp_def || "").replace(/<[^>]*>/g, "");
         const shortDef = rawDef.length > 52 ? rawDef.slice(0, 49) + "..." : rawDef;
         return '<div class="cs-card" onclick="selectCleanResult(' + r.id + ')"><div style="font-weight:700;color:#ffd27d;font-size:15px;">' + (r.headword || "") + ' <span style="font-size:11px;color:#c9a66b;font-weight:400;">' + (r.pos || "") + '</span></div><div style="font-size:12px;color:#e6c088;margin-top:2px;">' + shortDef + '</div></div>';
