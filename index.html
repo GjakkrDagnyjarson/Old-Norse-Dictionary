@@ -1480,7 +1480,7 @@ function toggleYoungerFuthark() {
   if (!card) return;
   var open = card.style.display === 'none';
   if (!open) { setMainView('home'); return; }
-  setMainView(card.id === 'futharkCard' ? 'futhark' : 'bindrune');
+  if(!card.closest('#fullscreenPage'))setMainView(card.id === 'futharkCard' ? 'futhark' : 'bindrune');
   if (open && grid && !grid.children.length) {
     var runes = [
       ['\u16A0','\u16A1','fé','f, v'], ['\u16A2','\u16A2','úr','u, o, y, ø'],
@@ -1600,7 +1600,7 @@ function toggleBindrune() {
   if (yf) yf.style.display = 'none';
   var open = card.style.display === 'none';
   if (!open) { setMainView('home'); return; }
-  setMainView(card.id === 'futharkCard' ? 'futhark' : 'bindrune');
+  if(!card.closest('#fullscreenPage'))setMainView(card.id === 'futharkCard' ? 'futhark' : 'bindrune');
   if (open) {
     if (bar && !bar.children.length) {
       bar.innerHTML = Object.keys(RUNE_BRANCHES).map(r =>
