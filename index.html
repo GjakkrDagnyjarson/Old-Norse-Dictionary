@@ -2003,17 +2003,7 @@ window.selectCleanResult = function(id) {
 window.addEventListener("load", function() {
   if (typeof window.openFullScreenView === "function") {
     const _origOFSV = window.openFullScreenView;
-    window.openFullScreenView = function(v) {
-      if (v === "search") {
-        if (typeof closeFullScreenView === "function") closeFullScreenView();
-        openCleanSearch();
-        return;
-      }
-      return _origOFSV.apply(this, arguments);
-    };
-  }
-});
-</script>
+    </script>
 <script src="skaldic.js?v=4"></script>
 </body>
 </html>
