@@ -247,7 +247,7 @@ $('searchBox').addEventListener('input', e => {
   const engResults = [];
 
   // 1. Strict Old Norse headword prefix matches
-  let s1 = db.prepare("SELECT id, headword, pos, gender, sort_key FROM lemmas WHERE headword LIKE ? OR normalized_search LIKE ? ORDER BY sort_key, headword LIMIT 150");
+  let s1 = db.prepare("SELECT id, headword, pos, gender, sort_key FROM lemmas WHERE headword LIKE ? OR normalized_search LIKE ? ORDER BY sort_key, headword");
   s1.bind([q + '%', q + '%']);
   while (s1.step()) {
     const r = s1.getAsObject();
