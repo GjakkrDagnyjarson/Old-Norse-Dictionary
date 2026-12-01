@@ -217,7 +217,7 @@ function openEntry(id, matchedForm = '') {
   $('detailCard').innerHTML = `
     <div class="det-top">
       <div><span class="det-hw">${esc(r.headword)}${meta ? `<span class="det-pos">${esc(meta)}` : ''}</div>
-      <button class="back-pill" onclick="if(typeof RETURN_TO_GRAMMAR!=='undefined'&&RETURN_TO_GRAMMAR){openGrammarList();}else{var dc=document.getElementById('detailCard');if(dc)dc.style.display='none';var rt=document.querySelector('.root');if(rt)rt.classList.remove('open');var ss=document.getElementById('subStatus');if(ss)ss.style.display='block';var lc=document.getElementById('listCard');if(lc){lc.style.display='flex';lc.style.flexDirection='column';}}">←</button>
+      <button class="back-pill" onclick="if(typeof RETURN_TO_GRAMMAR!=='undefined'&&RETURN_TO_GRAMMAR){openGrammarList();}else{var dc=document.getElementById('detailCard');if(dc)dc.style.display='none';var rt=document.querySelector('.root');if(rt)rt.classList.remove('open');var ss=document.getElementById('subStatus');if(ss)ss.style.display='block';var lc=document.getElementById('listCard');if(lc){lc.style.display='block';lc.style.flexDirection='';}}">←</button>
     </div>
     <div class="det-yf">Younger Futhark: ${toYoungerFuthark(r.headword)}</div>
     ${(() => {
