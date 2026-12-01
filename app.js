@@ -224,11 +224,13 @@ function openEntry(id, matchedForm = '') {
     const isPrep = /prep/i.test(r.pos || '');
     if (!isPrep) return '';
     const hw = (r.headword || '').toLowerCase().trim();
-    const cc = (typeof ON_CLOSED_CLASS !== 'undefined' && ON_CLOSED_CLASS[hw] && ON_CLOSED_CLASS[hw][0]) || {};
+    const rawCC = (typeof ON_CLOSED_CLASS !== 'undefined' && ON_CLOSED_CLASS[hw]) || {};
+    const cc = Array.isArray(rawCC) ? (rawCC[0] || {}) : rawCC;
     let cases = Array.isArray(r.gov_cases) ? r.gov_cases : (Array.isArray(cc.gov_cases) ? cc.gov_cases : []);
-    if (!cases.length && r.zoega_def) {
-      const m = r.zoega_def.match(/prep\.\s*\(([^)]+)\)/i);
-      if (m) cases = m[1].split(/[\/,\s]+/).map(s => s.replace(/\./g, '').toUpperCase()).filter(Boolean);
+    if (!cases.length) {
+      const defTxt = (r.zoega_def || '') + ' ' + (r.cleasby_def || '');
+      const m = defTxt.match(/(?:prep\.\s*\(|\bw\.\s*)((?:acc|dat|gen|nom)(?:[.\/,\s]+(?:acc|dat|gen|nom))*)/i);
+      if (m) cases = m[1].split(/[.\/,\s]+/).map(s => s.toUpperCase()).filter(Boolean);
     }
     const names = { ACC: 'Accusative', DAT: 'Dative', GEN: 'Genitive', NOM: 'Nominative' };
     const label = cases.map(c => names[c] || c).join(' · ');
