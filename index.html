@@ -1894,7 +1894,7 @@ document.addEventListener('click', function(e) {
 window.openFullscreenView = function(v) {
   if (window.__inOpenFS) return;
   window.__inOpenFS = true;
-  try {
+  setTimeout(function(){ window.__inOpenFS = false; }, 0);
   if (v === 'home') clearAllCardsToHome();
   if (v === 'home' && typeof renderHome === 'function') renderHome();
   if (typeof _origOpenFS === 'function') _origOpenFS(v);
