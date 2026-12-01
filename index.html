@@ -1007,7 +1007,8 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   <button id="skaldicFreshBtn" class="nav-btn" onclick="openSkaldicFresh();return false;" style="width:100%;padding:10px 4px;font-size:14px;white-space:nowrap;">Skáldic Meter</button>
 <button id="searchToggleBtn" class="nav-btn" onclick="toggleSearchBar()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Search</button>
   <button id="grammarBtn" class="nav-btn" onclick="setMainView('grammar')" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Grammar</button>
-  <button id="bindruneBtn" class="nav-btn" onclick="toggleBindrune()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">ᛉ Bindrunes</button>
+  <button id="futharkFreshBtn" class="nav-btn" onclick="openFutharkFresh();return false;" style="width:100%;padding:10px 4px;font-size:14px;white-space:nowrap;">ᚦ Fuþark</button>
+<button id="bindruneBtn" class="nav-btn" onclick="toggleBindrune()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">ᛉ Bindrunes</button>
   <button id="helpBtn" class="nav-btn" onclick="toggleHelpCard()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Help</button>
 </div>
 <div id="searchBarDrawer" style="display:none;align-items:center;gap:6px;width:100%;margin:6px auto 2px;box-sizing:border-box;"><button id="homeBtn" class="nav-btn" style="display:none">Home</button><input id="searchBox" type="text" placeholder="Search Old Norse..." autocomplete="off" / autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button id="clearSearchBtn" class="nav-btn" onclick="var sb=document.getElementById('searchBox');if(sb){sb.value='';sb.dispatchEvent(new Event('input'));sb.focus();}var lc=document.getElementById('listCard'),st=document.getElementById('subStatus');if(lc)lc.style.display='none';if(st)st.style.display='none';" style="padding:6px 12px;font-size:13px;white-space:nowrap;">Clear</button></div>
@@ -2001,5 +2002,6 @@ window.selectCleanResult = function(id) {
 };
     </script>
 <script src="skaldic.js?v=4"></script>
+<script src="futhark.js?v=1"></script>
 </body>
 </html>
