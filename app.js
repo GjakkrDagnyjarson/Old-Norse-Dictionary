@@ -220,7 +220,21 @@ function openEntry(id, matchedForm = '') {
       <button class="back-pill" onclick="RETURN_TO_GRAMMAR ? openGrammarTool() : renderHome()">←</button>
     </div>
     <div class="det-yf">Younger Futhark: ${toYoungerFuthark(r.headword)}</div>
-    ${matchedForm ? `<div class="match-badge">Matched inflected form: ${esc(matchedForm)}</div>` : ''}
+    ${(() => {
+    const isPrep = /prep/i.test(r.pos || '');
+    if (!isPrep) return '';
+    const hw = (r.headword || '').toLowerCase().trim();
+    const cc = (typeof ON_CLOSED_CLASS !== 'undefined' && ON_CLOSED_CLASS[hw] && ON_CLOSED_CLASS[hw][0]) || {};
+    let cases = Array.isArray(r.gov_cases) ? r.gov_cases : (Array.isArray(cc.gov_cases) ? cc.gov_cases : []);
+    if (!cases.length && r.zoega_def) {
+      const m = r.zoega_def.match(/prep\.\s*\(([^)]+)\)/i);
+      if (m) cases = m[1].split(/[\/,\s]+/).map(s => s.replace(/\./g, '').toUpperCase()).filter(Boolean);
+    }
+    const names = { ACC: 'Accusative', DAT: 'Dative', GEN: 'Genitive', NOM: 'Nominative' };
+    const label = cases.map(c => names[c] || c).join(' · ');
+    return label ? `<div class="match-badge" style="background:#2a2118;border:1px solid #8b6c42;color:#ffd27d;">Governs: ${esc(label)}</div>` : '';
+  })()}
+  ${matchedForm ? `<div class="match-badge">Matched inflected form: ${esc(matchedForm)}</div>` : ''}
     ${tbl}
     ${simplifyDef(r)}
     ${(r.zoega_def || r.cleasby_def || r.onp_def || r.mod_def) ? `
