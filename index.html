@@ -728,6 +728,13 @@ footer *, .footer *, #footer *, .credits *, #credits * {
     padding-top: 8px;
     border-top: 1px solid rgba(212, 175, 55, 0.25);
   }
+  .g-tok:not(.expanded) .g-summary,
+  .g-tok:not(.expanded) .g-rules {
+    display: none !important;
+  }
+  .g-tok:not(.expanded) .g-word {
+    margin-bottom: 0 !important;
+  }
   .g-tok.expanded .g-details {
     display: block;
   }
