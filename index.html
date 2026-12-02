@@ -790,39 +790,59 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   cursor: pointer; word-break: break-word;
 }
 
-  .gram-grid-wrap {
-    width: 100%;
-    overflow-x: auto;
-    border: 1.5px solid #5c4b39;
-    border-radius: 8px;
-    background: linear-gradient(180deg, #4b3d16 0%, #2e170a 100%);
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+  #gramResults {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 8px !important;
+    align-items: stretch !important;
   }
-  .gram-grid {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: auto;
+  .g-tok {
+    background: #1c1008 !important;
+    border: 1px solid #5c3f21 !important;
+    border-radius: 6px !important;
+    padding: 6px 4px !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
   }
-  .gram-grid th, .gram-grid td {
-    border: 1px solid #5c4b39;
-    padding: 8px 10px;
-    text-align: center;
-    vertical-align: middle;
+  .g-tok.expanded {
+    grid-column: 1 / -1 !important;
+    text-align: left !important;
+    padding: 10px !important;
+    border-color: #d4af37 !important;
   }
-  .gram-grid tr:first-child th {
-    border-top: none;
-    font-size: 16px;
-    font-weight: 700;
-    color: #f3e5ab;
+  .g-tok .g-word {
+    color: #ffdd96 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    margin-bottom: 2px !important;
   }
-  .gram-grid tr:last-child td {
-    border-bottom: none;
-    height: 36px;
-    font-size: 11px;
-    color: #e0c988;
+  .g-summary {
+    color: #e4c080 !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
   }
-  .gram-grid th:first-child, .gram-grid td:first-child { border-left: none; }
-  .gram-grid th:last-child, .gram-grid td:last-child { border-right: none; }
+  .g-rules {
+    color: #a8895c !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    margin-top: 3px !important;
+    word-break: break-word !important;
+  }
+  .g-details {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #5c3f21;
+  }
+  .g-tok.expanded .g-details {
+    display: block;
+  }
 
 </style>
 <style>

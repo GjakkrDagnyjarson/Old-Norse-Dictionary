@@ -1315,9 +1315,7 @@ function runGrammarAnalysis() {
   const clauses = rawText.split(/[\n.!?]+/).map(c => c.trim()).filter(Boolean);
   const allParsed = clauses.flatMap(c => analyzeGrammarClause(c.split(/\s+/).filter(Boolean)));
 
-  const row1Cells = [];
-  const row2Cells = [];
-  allParsed.forEach(item => {
+  $('gramResults').innerHTML = allParsed.map(item => {
     const resolved = item.hits.map(h => {
       const copy = { ...h };
       const tagPos = /VERB/i.test(copy.definiteness || '') ? 'verb'
@@ -1382,14 +1380,15 @@ function runGrammarAnalysis() {
           ? `<div style="margin-top:6px;font-size:11px;color:#E8C988">★ Saved in Crafted Coinages</div>`
           : `<button onclick="saveCraftedCompound('${esc(item.raw)}','${esc(topHit.headword)}','${esc(topHit.pos || 'noun')}','${esc(topHit.gender || '')}','${esc((topHit.zoega_def || '').replace(/'/g, ''))}')" style="margin-top:6px;padding:4px 9px;font-size:11px;background:#3a2415;color:#E8C988;border:1px solid #8c6239;border-radius:6px;cursor:pointer">+ Save Crafted Compound</button>`)
       : '';
-    const topMorph = grouped[0] && grouped[0].morphs[0] ? grouped[0].morphs[0] : "";
-    const topPos = topHit && topHit.pos ? topHit.pos : "";
-    const summaryText = [topPos, topMorph].filter(Boolean).join(" • ") || "unknown";
-    const statusCls = item.notes && item.notes.length ? (allOk ? "ok-border" : "warn-border") : "";
-    row1Cells.push(`<th>${esc(item.raw)}</th>`);
-    row2Cells.push(`<td></td>`);
-  });
-  $('gramResults').innerHTML = `<div class="gram-grid-wrap"><table class="gram-grid"><tr>${row1Cells.join('')}</tr><tr>${row2Cells.join('')}</tr></table></div>`;
+    const posAbbrMap = { noun: "n", verb: "v", adjective: "adj", adverb: "adv", pronoun: "pron", preposition: "prep", determiner: "det", conjunction: "conj", numeral: "num", particle: "part" };
+    const rawPos = (topHit && topHit.pos ? topHit.pos : "").toLowerCase();
+    const abbrPos = posAbbrMap[rawPos] || rawPos;
+    const rawGen = (topHit && topHit.gender ? topHit.gender : "").toLowerCase();
+    const abbrGen = rawGen === "masculine" ? "m" : rawGen === "feminine" ? "f" : rawGen === "neuter" ? "n" : rawGen;
+    const midText = [abbrPos, abbrGen].filter(Boolean).join(" • ") || "—";
+    const ruleText = (item.notes || []).map(n => n.text).join(" · ");
+    return `<div class="g-tok" onclick="if(!event.target.closest('button,.g-link'))this.classList.toggle('expanded')"><div class="g-word">${esc(item.raw)}</div><div class="g-summary">${esc(midText)}</div><div class="g-rules">${esc(ruleText)}</div><div class="g-details">${mutBadge}${lines}${notesHTML}${saveBtn}</div></div>`;
+  }).join('');
 }
 
 
