@@ -1331,7 +1331,7 @@ async function triggerBifrostUpdate() {
     // 2. Fetch fresh index.html and app.js?v=4.99 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=4.99?t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=4.99&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -1355,12 +1355,10 @@ async function triggerBifrostUpdate() {
     }
 
     if (jsRes.ok) {
-      var freshJs = await jsRes.text();
-      if (window._lastAppJsText && window._lastAppJsText !== freshJs) {
-        window.location.reload();
-        return;
-      }
-      window._lastAppJsText = freshJs;
+      disableBifrostGlow();
+      showToast('Bifrost crossed — reloading...');
+      setTimeout(function() { window.location.reload(); }, 400);
+      return;
     }
 
     // 3. Refresh baseline stamps and turn off glow
