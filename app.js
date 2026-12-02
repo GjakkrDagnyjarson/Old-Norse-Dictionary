@@ -1315,8 +1315,7 @@ function runGrammarAnalysis() {
   const clauses = rawText.split(/[\n.!?]+/).map(c => c.trim()).filter(Boolean);
   const allParsed = clauses.flatMap(c => analyzeGrammarClause(c.split(/\s+/).filter(Boolean)));
 
-  const legendHTML = `<div class="gram-legend"><span><i class="gram-dot" style="background:#4ade80"></i>Correct</span><span><i class="gram-dot" style="background:#facc15"></i>Spelling</span><span><i class="gram-dot" style="background:#f87171"></i>Modern</span><span><i class="gram-dot" style="background:#38bdf8"></i>Compound</span></div>`;
-  $('gramResults').innerHTML = legendHTML + allParsed.map(item => {
+  $('gramResults').innerHTML = allParsed.map(item => {
     const resolved = item.hits.map(h => {
       const copy = { ...h };
       const tagPos = /VERB/i.test(copy.definiteness || '') ? 'verb'
@@ -1483,6 +1482,7 @@ function openGrammarTool() {
         <span class="dkt-hw" style="font-size:18px;">Grammar Analyzer</span>
         
       </div>
+      <div class="gram-legend" style="margin-bottom:4px;"><span><i class="gram-dot" style="background:#4ade80"></i>Correct</span><span><i class="gram-dot" style="background:#facc15"></i>Spelling</span><span><i class="gram-dot" style="background:#f87171"></i>Modern</span><span><i class="gram-dot" style="background:#38bdf8"></i>Compound</span></div>
       <textarea id="gramInput" class="gram-area" placeholder="Enter Old Norse text (e.g. Þat mælti mín móðir)..." style="width:100%;min-height:84px;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #7a562e;background:#140b05;color:#f3dcb8;font-size:15px;">${esc(LAST_GRAMMAR_TEXT)}</textarea>
       <div style="display:flex;gap:8px;">
         <button class="gram-run" onclick="runGrammarAnalysis()" style="flex:1;">Analyze</button>
