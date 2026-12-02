@@ -1481,7 +1481,7 @@ function openGrammarTool() {
         <button class="gram-run" onclick="runGrammarAnalysis()" style="flex:1;">Analyze</button>
         <button class="back-pill" onclick="document.getElementById('gramInput').value='';LAST_GRAMMAR_TEXT='';document.getElementById('gramResults').innerHTML='';">Clear</button>
       </div>
-      <div id="gramResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="gramResults" style="display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:flex-start;"></div>
 
       </div>`;
   if (LAST_GRAMMAR_TEXT && typeof runGrammarAnalysis === 'function') runGrammarAnalysis();
