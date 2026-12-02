@@ -514,7 +514,7 @@ function lookupGrammarToken(raw, depth = 0) {
     return [{ id: 0, headword: x.headword, pos: x.pos, gender: "", form: __low, case_name: "", number: "", definiteness: "", zoega_def: x.zoega_def }];
   }
   if (ON_DETERMINERS[__low]) {
-    return ON_DETERMINERS[__low].map(d => ({ id: 0, headword: (/^þ/i.test(_low) && d.headword === 'sá') ? 'þat' : d.headword, pos: d.pos, gender: d.gender, form: __low, case_name: d.case_name, number: d.number, definiteness: "DEF", zoega_def: "demonstrative / definite article" }));
+    return ON_DETERMINERS[__low].map(d => ({ id: 0, headword: (/^þ/i.test(__low) && d.headword === 'sá') ? 'þat' : d.headword, pos: d.pos, gender: d.gender, form: __low, case_name: d.case_name, number: d.number, definiteness: "DEF", zoega_def: "demonstrative / definite article" }));
   }
   const clean = normTok(raw);
   if (!clean) return [];
