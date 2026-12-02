@@ -789,6 +789,41 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   padding: 8px 10px; background: rgba(34,19,9,0.78);
   cursor: pointer; word-break: break-word;
 }
+
+  .gram-grid-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1.5px solid #5c4b39;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #4b3d16 0%, #2e170a 100%);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+  }
+  .gram-grid {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+  }
+  .gram-grid th, .gram-grid td {
+    border: 1px solid #5c4b39;
+    padding: 8px 10px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .gram-grid tr:first-child th {
+    border-top: none;
+    font-size: 16px;
+    font-weight: 700;
+    color: #f3e5ab;
+  }
+  .gram-grid tr:last-child td {
+    border-bottom: none;
+    height: 36px;
+    font-size: 11px;
+    color: #e0c988;
+  }
+  .gram-grid th:first-child, .gram-grid td:first-child { border-left: none; }
+  .gram-grid th:last-child, .gram-grid td:last-child { border-right: none; }
+
 </style>
 <style>
 #runeToolsRow { position: relative !important; z-index: 5 !important; margin: 10px auto 14px !important; }
