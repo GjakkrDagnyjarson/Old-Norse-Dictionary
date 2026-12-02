@@ -1315,7 +1315,9 @@ function runGrammarAnalysis() {
   const clauses = rawText.split(/[\n.!?]+/).map(c => c.trim()).filter(Boolean);
   const allParsed = clauses.flatMap(c => analyzeGrammarClause(c.split(/\s+/).filter(Boolean)));
 
-  $('gramResults').innerHTML = allParsed.map(item => {
+  const row1Cells = [];
+  const row2Cells = [];
+  allParsed.forEach(item => {
     const resolved = item.hits.map(h => {
       const copy = { ...h };
       const tagPos = /VERB/i.test(copy.definiteness || '') ? 'verb'
@@ -1384,8 +1386,10 @@ function runGrammarAnalysis() {
     const topPos = topHit && topHit.pos ? topHit.pos : "";
     const summaryText = [topPos, topMorph].filter(Boolean).join(" • ") || "unknown";
     const statusCls = item.notes && item.notes.length ? (allOk ? "ok-border" : "warn-border") : "";
-    return `<div class="g-tok ${statusCls}" onclick="if(!event.target.closest('button,.g-link'))this.classList.toggle('expanded')"><div class="g-word">${esc(item.raw)}${mutBadge}</div><div class="g-summary">${esc(summaryText)}</div><div class="g-details">${lines}${notesHTML}${saveBtn}</div></div>`;
-  }).join('');
+    row1Cells.push(`<th>${esc(item.raw)}</th>`);
+    row2Cells.push(`<td></td>`);
+  });
+  $('gramResults').innerHTML = `<div class="gram-grid-wrap"><table class="gram-grid"><tr>${row1Cells.join('')}</tr><tr>${row2Cells.join('')}</tr></table></div>`;
 }
 
 
