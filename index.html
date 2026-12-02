@@ -844,6 +844,44 @@ footer *, .footer *, #footer *, .credits *, #credits * {
     display: block;
   }
 
+
+  .gram-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: #e0c988;
+  }
+  .gram-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .gram-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .g-tok.st-correct {
+    border: 1.5px solid #4ade80 !important;
+    background: linear-gradient(180deg, rgba(74, 222, 128, 0.12), rgba(28, 16, 8, 0.96)) !important;
+  }
+  .g-tok.st-spelling {
+    border: 1.5px solid #facc15 !important;
+    background: linear-gradient(180deg, rgba(250, 204, 21, 0.12), rgba(28, 16, 8, 0.96)) !important;
+  }
+  .g-tok.st-modern {
+    border: 1.5px solid #f87171 !important;
+    background: linear-gradient(180deg, rgba(248, 113, 113, 0.13), rgba(28, 16, 8, 0.96)) !important;
+  }
+  .g-tok.st-compound {
+    border: 1.5px solid #38bdf8 !important;
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.13), rgba(28, 16, 8, 0.96)) !important;
+  }
+
 </style>
 <style>
 #runeToolsRow { position: relative !important; z-index: 5 !important; margin: 10px auto 14px !important; }

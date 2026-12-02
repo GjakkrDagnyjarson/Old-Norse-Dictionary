@@ -1315,7 +1315,8 @@ function runGrammarAnalysis() {
   const clauses = rawText.split(/[\n.!?]+/).map(c => c.trim()).filter(Boolean);
   const allParsed = clauses.flatMap(c => analyzeGrammarClause(c.split(/\s+/).filter(Boolean)));
 
-  $('gramResults').innerHTML = allParsed.map(item => {
+  const legendHTML = `<div class="gram-legend"><span><i class="gram-dot" style="background:#4ade80"></i>Correct</span><span><i class="gram-dot" style="background:#facc15"></i>Spelling</span><span><i class="gram-dot" style="background:#f87171"></i>Modern</span><span><i class="gram-dot" style="background:#38bdf8"></i>Compound</span></div>`;
+  $('gramResults').innerHTML = legendHTML + allParsed.map(item => {
     const resolved = item.hits.map(h => {
       const copy = { ...h };
       const tagPos = /VERB/i.test(copy.definiteness || '') ? 'verb'
@@ -1387,7 +1388,10 @@ function runGrammarAnalysis() {
     const abbrGen = rawGen === "masculine" ? "m" : rawGen === "feminine" ? "f" : rawGen === "neuter" ? "n" : rawGen;
     const midText = [abbrPos, abbrGen].filter(Boolean).join(" • ") || "—";
     const ruleText = (item.notes || []).map(n => n.text).join(" · ");
-    return `<div class="g-tok" onclick="if(!event.target.closest('button,.g-link'))this.classList.toggle('expanded')"><div class="g-word">${esc(item.raw)}</div><div class="g-summary">${esc(midText)}</div><div class="g-rules">${esc(ruleText)}</div><div class="g-details">${mutBadge}${lines}${notesHTML}${saveBtn}</div></div>`;
+    const hasModern = (item.notes || []).some(n => /modern/i.test(n.text));
+    const hasWarn = (item.notes || []).some(n => !n.ok);
+    const stCls = hasModern ? "st-modern" : (isCraftable || alreadySaved) ? "st-compound" : hasWarn ? "st-spelling" : (allOk || resolved.length) ? "st-correct" : "";
+    return `<div class="g-tok ${stCls}" onclick="if(!event.target.closest('button,.g-link'))this.classList.toggle('expanded')"><div class="g-word">${esc(item.raw)}</div><div class="g-summary">${esc(midText)}</div><div class="g-rules">${esc(ruleText)}</div><div class="g-details">${mutBadge}${lines}${notesHTML}${saveBtn}</div></div>`;
   }).join('');
 }
 
