@@ -1064,7 +1064,7 @@ function analyzeGrammarClause(words) {
   const isNounHit = (h) => /noun|\b[mfn]\./i.test(h.pos || '') && !/adj|pron|verb|prep/i.test(h.pos || '');
   const isAdjHit = (h) => /adj/i.test(h.pos || '');
   const isPrepHit = (h) => /prep/i.test(h.pos || '');
-  const isVerbHit = (h) => /^(PRES|PAST)$/i.test(h.case_name || '') || (/verb/i.test(h.pos || '') && /MEDIOPASSIVE/i.test(h.definiteness || ''));
+const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/i.test(h.pos || '') && /SUBJ|PASSIVE/i.test((h.case_name || '') + ' ' + (h.definiteness || '')));
   const isDetHit = (h) => (/pron/i.test(h.pos || '') && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || '') && !/^(ek|þú|hann|hon|hón|henni|hennar|honum|hans|vér|þér|þeir|þær|þau|þeira|þeirra|þeim|mik|þik|sik|mér|þér|sér|mín|þín|sín|hvat|hverr|hvárr)$/i.test(h.headword || '') && !/^(hon|hón|henni|hennar|honum|hans)$/i.test(h.form || '')) || /^(hinn|sá|þessi|minn|þinn|sinn|várr|yðarr|einn|báðir|allr|margr|sumr|enginn|engi|nokkurr)$/i.test(h.headword || '');
   const isDefTrig = (h) => /^(hinn|sá|þessi|minn|þinn|sinn|várr|yðarr)$/i.test(h.headword || '');
 
@@ -1118,6 +1118,11 @@ function analyzeGrammarClause(words) {
 
   for (let i = 0; i < parsed.length; i++) {
     const cur = parsed[i];
+    const modEarly = /ur$/i.test(cur.raw) ? detectModernScandinavian(cur.raw) : null;
+    if (modEarly) {
+      cur.notes.push({ ok: false, text: `✗ ${modEarly.lang} spelling detected — in Old Norse use "${modEarly.suggestion}"` });
+      continue;
+    }
     if (!cur.hits.length) {
       const mod = detectModernScandinavian(cur.raw);
       cur.notes.push(mod ? { ok: false, text: `✗ ${mod.lang} spelling detected — in Old Norse use "${mod.suggestion}"` } : { ok: false, text: `✗ Unrecognized wordform — check spelling or diacritics` });
@@ -1279,6 +1284,12 @@ function analyzeGrammarClause(words) {
       const _prev = parsed.slice(Math.max(0, i - 3), i).reverse().find(t => t.hits && t.hits.some(h => /pron|adj|verb|prep/i.test(h.pos || '')));
       cur.notes.push({ ok: true, text: _prev && _det ? `✓ Grammatically correct — agrees with "${_prev.raw}" (${_det})` : (_det ? `✓ Grammatically correct (${_det})` : '✓ Grammatically correct') });
     }
+  }
+  const hasNomPron = parsed.some(t => t.hits.some(h => /^(ek|þú|hann|hon|vér|þér|þeir)$/i.test(t.raw) && /^(NOM|)$/i.test(h.case_name || '')));
+  const hasAnyVerb = parsed.some(t => t.hits.some(isVerbHit));
+  if (hasNomPron && !hasAnyVerb) {
+    const target = parsed.find(t => !/^(ek|þú|hann|hon|vér|þér|þeir)$/i.test(t.raw) && !t.notes.some(n => !n.ok));
+    if (target) target.notes.push({ ok: false, text: '⚠ Clause has a nominative pronoun subject but no finite verb' });
   }
   return parsed;
 }
