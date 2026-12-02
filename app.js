@@ -1380,7 +1380,11 @@ function runGrammarAnalysis() {
           ? `<div style="margin-top:6px;font-size:11px;color:#E8C988">★ Saved in Crafted Coinages</div>`
           : `<button onclick="saveCraftedCompound('${esc(item.raw)}','${esc(topHit.headword)}','${esc(topHit.pos || 'noun')}','${esc(topHit.gender || '')}','${esc((topHit.zoega_def || '').replace(/'/g, ''))}')" style="margin-top:6px;padding:4px 9px;font-size:11px;background:#3a2415;color:#E8C988;border:1px solid #8c6239;border-radius:6px;cursor:pointer">+ Save Crafted Compound</button>`)
       : '';
-    return `<div class="g-tok"><div class="g-word">${esc(item.raw)}${mutBadge}</div>${lines}${notesHTML}${saveBtn}</div>`;
+    const topMorph = grouped[0] && grouped[0].morphs[0] ? grouped[0].morphs[0] : "";
+    const topPos = topHit && topHit.pos ? topHit.pos : "";
+    const summaryText = [topPos, topMorph].filter(Boolean).join(" • ") || "unknown";
+    const statusCls = item.notes && item.notes.length ? (allOk ? "ok-border" : "warn-border") : "";
+    return `<div class="g-tok ${statusCls}" onclick="if(!event.target.closest('button,.g-link'))this.classList.toggle('expanded')"><div class="g-word">${esc(item.raw)}${mutBadge}</div><div class="g-summary">${esc(summaryText)}</div><div class="g-details">${lines}${notesHTML}${saveBtn}</div></div>`;
   }).join('');
 }
 
