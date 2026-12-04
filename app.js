@@ -1182,7 +1182,8 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
     const pHit = cur.hits.find(h => isPrepHit(h) && (TWO_WAY.has(cur.raw.toLowerCase()) || inferGovCases(h, 'prep')));
     if (pHit && cur.raw.toLowerCase() !== 'ok') {
       const pRaw2 = inferGovCases(pHit, 'prep');
-      const req = TWO_WAY.has(cur.raw.toLowerCase()) ? ['ACC', 'DAT'] : (Array.isArray(pRaw2) ? pRaw2 : String(pRaw2 || '').split(/[\s,/]+/).filter(Boolean));
+      const rawReq = TWO_WAY[cur.raw.toLowerCase()] ? ['ACC', 'DAT'] : (Array.isArray(pRaw2) ? pRaw2 : String(pRaw2 || '').toUpperCase().match(/\b(NOM|ACC|DAT|GEN)\b/g) || []);
+      const req = [...new Set(rawReq.map(c => c.toUpperCase()).filter(c => /^(NOM|ACC|DAT|GEN)$/.test(c)))];
       const tgt = parsed.slice(i + 1, i + 5).find(t => t.hits.some(h => /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''))) ||
                   parsed.slice(Math.max(0, i - 3), i).reverse().find(t => t.hits.some(h => isNounHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || '')));
       if (tgt) {
@@ -1212,6 +1213,7 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
         cur.notes.push({ ok: true, text: `✓ Grammatically correct — agrees with "${nounTok.raw}" (${normG(full.gender, full.pos) ? normG(full.gender, full.pos) + '. ' : ''}${full.case_name.toUpperCase()} ${full.number.toUpperCase()})` });
       } else {
         const n0 = nounHits.find(Boolean);
+      if (cur.hits.some(h => isVerbHit(h) && !/part|inf/i.test((h.pos || '') + ' ' + (h.form_label || '')))) { /* finite verb precedence */ } else {
         const tCases = gov ? gov.cases : (n0 ? [n0.case_name.toUpperCase()] : []);
         const sug = suggestFormForTok(cur, tCases, n0 ? n0.number : '', n0 ? normG(n0.gender, n0.pos) : '');
         if (gov && !detHits.some(d => gov.cases.includes((d.case_name || '').toUpperCase()))) {
@@ -1247,7 +1249,9 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
         } else if (gov && !adjHits.some(a => gov.cases.includes((a.case_name || '').toUpperCase()))) {
           cur.notes.push({ ok: false, text: `✗ ${gov.source === 'prep' ? 'Preposition' : 'Verb'} "${gov.headword}" requires ${gov.cases.join('/')} on adjective "${cur.raw}"${sug ? ` — use "${sug}"` : ''}` });
         } else {
-          cur.notes.push({ ok: false, text: `✗ Adjective "${cur.raw}" does not agree with noun "${nounTok.raw}"${sug ? ` — use "${sug}"` : ''}` });
+        const sugHint = (sug && sug.toLowerCase() !== cur.raw.toLowerCase()) ? ` — use "${sug}"` : "";
+        cur.notes.push({ ok: false, text: `Adjective "${cur.raw}" does not agree with noun "${nounTok.raw}"${sugHint}` });
+      }
         }
       }
     }
