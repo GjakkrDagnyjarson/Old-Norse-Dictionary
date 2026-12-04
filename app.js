@@ -1203,8 +1203,8 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
       if (pureNoun && !anyAdj) { nounTok = parsed[j]; }
       else if (pureNoun && !nounTok) { nounTok = parsed[j]; }
     }
-    const isDet = !(/^þat$/i.test(cur.raw) && parsed.slice(i + 1, i + 2).some(t => t.hits.some(isVerbHit))) && cur.hits.some(h => isDetHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
-    if (isDet && nounTok) {
+    const isDetHit = !(/^þat$/i.test(cur.raw) && parsed.slice(i + 1, i + 2).some(t => t.hits.some(isVerbHit))) && cur.hits.some(h => isDetHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
+    if (isDetHit && nounTok) {
       const detHits = cur.hits.filter(h => /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
       const nounHits = nounTok.hits.filter(h => isNounHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
       const gov = govReq[i];
@@ -1224,8 +1224,8 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
       }
     }
 
-    const isAdj = !isDet && !vGov && cur.hits.some(h => isAdjHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
-    if (isAdj && !cur.notes.length) {
+    const isAdjHit = !isDetHit && !vGov && cur.hits.some(h => isAdjHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
+    if (isAdjHit && !cur.notes.length) {
       const adjHits = cur.hits.filter(h => isAdjHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
       const gov = govReq[i];
       const prevDet = parsed.slice(Math.max(0, i - 2), i).find(t => t.hits.some(isDefTrig));
@@ -1256,7 +1256,7 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
       }
     }
 
-    const isNounOnly = cur.hits.some(isNounHit) && !isAdjHit && !isDet;
+    const isNounOnly = cur.hits.some(isNounHit) && !isAdjHit && !isDetHit;
     if (isNounOnly && !cur.notes.length) {
       const nounHits = cur.hits.filter(h => isNounHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
       const gov = govReq[i];
