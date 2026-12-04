@@ -891,6 +891,54 @@ footer *, .footer *, #footer *, .credits *, #credits * {
     background: linear-gradient(180deg, rgba(56, 189, 248, 0.13), rgba(28, 16, 8, 0.96)) !important;
   }
 
+
+  #gramResults {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    gap: 6px 10px !important;
+    padding: 8px 4px !important;
+  }
+  .g-tok {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 2px 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    display: inline-block !important;
+    width: auto !important;
+    cursor: pointer !important;
+  }
+  .g-tok .g-summary,
+  .g-tok .g-rules {
+    display: none !important;
+  }
+  .g-tok .g-word {
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+  }
+  .g-tok.st-correct .g-word { color: #4ade80 !important; }
+  .g-tok.st-spelling .g-word { color: #facc15 !important; }
+  .g-tok.st-modern .g-word { color: #f87171 !important; }
+  .g-tok.st-compound .g-word { color: #38bdf8 !important; }
+  .g-tok.expanded {
+    display: block !important;
+    flex-basis: 100% !important;
+    width: 100% !important;
+    background: #1c1008 !important;
+    border: 1px solid #5c3f21 !important;
+    border-radius: 6px !important;
+    padding: 10px !important;
+    margin: 4px 0 !important;
+    text-align: left !important;
+  }
+  .g-tok.expanded .g-summary,
+  .g-tok.expanded .g-rules {
+    display: block !important;
+  }
+
 </style>
 <style>
 #runeToolsRow { position: relative !important; z-index: 5 !important; margin: 10px auto 14px !important; }
