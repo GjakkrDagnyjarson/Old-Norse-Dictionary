@@ -1256,7 +1256,7 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
       }
     }
 
-    const isNounOnly = cur.hits.some(isNounHit) && !isAdj && !isDet;
+    const isNounOnly = cur.hits.some(isNounHit) && !isAdjHit && !isDet;
     if (isNounOnly && !cur.notes.length) {
       const nounHits = cur.hits.filter(h => isNounHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
       const gov = govReq[i];
