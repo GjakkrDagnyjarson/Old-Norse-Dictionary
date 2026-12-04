@@ -7,3 +7,5 @@ self.addEventListener('activate', e => {
       .then(clients => clients.forEach(c => c.navigate(c.url)))
   );
 });
+
+// v1796370594
