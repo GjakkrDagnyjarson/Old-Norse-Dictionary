@@ -1319,14 +1319,51 @@ function detectOldNorseMutation(surface, headword) {
   return '';
 }
 
+window.GRAM_MODE = window.GRAM_MODE || 'standard';
+window.setGramMode = function(mode) {
+  window.GRAM_MODE = mode;
+  const bStd = document.getElementById('gmBtnStd');
+  const bSka = document.getElementById('gmBtnSka');
+  if (bStd && bSka) {
+    const isSka = mode === 'skaldic';
+    bStd.style.background = isSka ? 'transparent' : '#3b2511';
+    bStd.style.color = isSka ? '#b59a72' : '#f5d68e';
+    bSka.style.background = isSka ? '#3b2511' : 'transparent';
+    bSka.style.color = isSka ? '#f5d68e' : '#b59a72';
+  }
+  if ($('gramInput') && $('gramInput').value.trim()) runGrammarAnalysis();
+};
+
 function runGrammarAnalysis() {
   const rawText = $('gramInput').value.trim();
   LAST_GRAMMAR_TEXT = rawText;
   if (!rawText) return;
-  const clauses = rawText.split(/[\n.!?]+/).map(c => c.trim()).filter(Boolean);
-  const allParsed = clauses.flatMap(c => analyzeGrammarClause(c.split(/\s+/).filter(Boolean)));
+  const isSkaldic = window.GRAM_MODE === 'skaldic';
+  const rawLines = rawText.split(/\r?\n/);
+  const allParsed = [];
+  rawLines.forEach((line, idx) => {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      if (isSkaldic && allParsed.length) allParsed.push({ _break: 'stanza' });
+      return;
+    }
+    const lineClauses = trimmed.split(/[\.\?\!\;]+/).map(c => c.trim()).filter(Boolean);
+    lineClauses.forEach(c => {
+      allParsed.push(...analyzeGrammarClause(c.split(/\s+/).filter(Boolean)));
+    });
+    if (isSkaldic && idx < rawLines.length - 1) {
+      allParsed.push({ _break: 'line' });
+    }
+  });
 
   $('gramResults').innerHTML = allParsed.map(item => {
+    if (item._break === 'stanza') return '<div style="flex-basis:100%;height:12px;"></div>';
+    if (item._break === 'line') return '<div style="flex-basis:100%;height:0;"></div>';
+    if (isSkaldic && Array.isArray(item.notes)) {
+      item.notes = item.notes.map(n => (!n.ok && /word order|adjacent|precede|follow|displaced|hyperbaton|finite verb/i.test(n.text))
+        ? { ok: true, text: 'Skáldic poetic word order: ' + n.text }
+        : n);
+    }
     const resolved = item.hits.map(h => {
       const copy = { ...h };
       const tagPos = /VERB/i.test(copy.definiteness || '') ? 'verb'
@@ -1491,6 +1528,10 @@ function openGrammarTool() {
     <div style="display:flex;flex-direction:column;gap:10px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span class="dkt-hw" style="font-size:18px;">Grammar Analyzer</span>
+        <div style="display:inline-flex;border:1px solid #5c3f21;border-radius:8px;overflow:hidden;background:#160d06;">
+          <button id="gmBtnStd" type="button" onclick="setGramMode('standard')" style="padding:4px 9px;font-size:11px;font-weight:700;border:none;cursor:pointer;background:${window.GRAM_MODE==='skaldic'?'transparent':'#3b2511'};color:${window.GRAM_MODE==='skaldic'?'#b59a72':'#f5d68e'};">Standard Comp</button>
+          <button id="gmBtnSka" type="button" onclick="setGramMode('skaldic')" style="padding:4px 9px;font-size:11px;font-weight:700;border:none;border-left:1px solid #5c3f21;cursor:pointer;background:${window.GRAM_MODE==='skaldic'?'#3b2511':'transparent'};color:${window.GRAM_MODE==='skaldic'?'#f5d68e':'#b59a72'};">Skáldic Comp</button>
+        </div>
         
       </div>
       <div class="gram-legend" style="margin-bottom:4px;"><span><i class="gram-dot" style="background:#4ade80"></i>Correct</span><span><i class="gram-dot" style="background:#facc15"></i>Spelling</span><span><i class="gram-dot" style="background:#f87171"></i>Modern</span><span><i class="gram-dot" style="background:#38bdf8"></i>Compound</span></div>
