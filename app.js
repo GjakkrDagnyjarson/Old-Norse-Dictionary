@@ -1101,7 +1101,7 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
       }
       continue;
     }
-    if (/^(ok|en|eða|heldr|því|at|ef|er|sem)$/i.test(rawLow) && !tok.hits.some(h => isNounHit(h) || isAdj(h) || isDetHit(h))) {
+    if (/^(ok|en|eða|heldr|því|at|ef|er|sem)$/i.test(rawLow) && !tok.hits.some(h => isNounHit(h) || isAdj(h) || isDet(h))) {
       activeGov = null;
       continue;
     }
@@ -1109,7 +1109,7 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
       const verbAhead = parsed.slice(i + 1).some(t => t.hits.some(isVerbHit));
       const isNomPron = tok.hits.some(h => /^(ek|þú|hann|hon|hón|þat|vér|þér|þeir|þær|þau)$/i.test(tok.raw) && (h.case_name || '').toUpperCase() === 'NOM');
       if (!(verbAhead && isNomPron)) govReq[i] = activeGov;
-      if (tok.hits.some(isNounHit) && !tok.hits.some(isAdj) && !tok.hits.some(isDetHit)) activeGov = null;
+      if (tok.hits.some(isNounHit) && !tok.hits.some(isAdj) && !tok.hits.some(isDet)) activeGov = null;
     }
   }
 
@@ -1198,12 +1198,12 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
     let nounTok = null;
     for (let j = i + 1; j < Math.min(parsed.length, i + 5); j++) {
       if (parsed[j].hits.some(h => isVerbHit(h) || isPrepHit(h))) break;
-      const pureNoun = parsed[j].hits.some(h => isNounHit(h) && !isAdj(h) && !isDetHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
+      const pureNoun = parsed[j].hits.some(h => isNounHit(h) && !isAdj(h) && !isDet(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
       const anyAdj = parsed[j].hits.some(isAdj);
       if (pureNoun && !anyAdj) { nounTok = parsed[j]; }
       else if (pureNoun && !nounTok) { nounTok = parsed[j]; }
     }
-    const isDet = !(/^þat$/i.test(cur.raw) && parsed.slice(i + 1, i + 2).some(t => t.hits.some(isVerbHit))) && cur.hits.some(h => isDetHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
+    const isDet = !(/^þat$/i.test(cur.raw) && parsed.slice(i + 1, i + 2).some(t => t.hits.some(isVerbHit))) && cur.hits.some(h => isDet(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
     if (isDet && nounTok) {
       const detHits = cur.hits.filter(h => /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
       const nounHits = nounTok.hits.filter(h => isNounHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
