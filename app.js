@@ -1109,8 +1109,6 @@ function analyzeGrammarClause(words) {
 
   // 2. Modern Icelandic & Classical Orthography Check
   const MODERN_OVERRIDES = {
-    'hnitast': 'Modern Icelandic -st mediopassive — use Classical Old Norse "hnitask"',
-    'barðist': 'Modern Icelandic -st mediopassive — use Classical Old Norse "barðumk" (1sg) or "barðisk" (3sg)',
     'verðskuldað': 'Modern Icelandic neuter -ð participle — use Classical Old Norse "verðskuldat"',
     'grugguðu': 'Modern Icelandic form — use Classical Old Norse "gruggóttu" (from gruggóttr)'
   };
@@ -1125,13 +1123,7 @@ function analyzeGrammarClause(words) {
       continue;
     }
 
-    if (c.endsWith('st') && c.length > 4 && tok.hits.some(isVerb)) {
-      tok.notes.push({
-        ok: false,
-        text: `Modern Icelandic mediopassive "-st" on "${tok.raw}" — Classical Old Norse uses "-sk" (or "-mk" for 1sg)`
-      });
-      continue;
-    }
+
 
     if (c === 'og') {
       tok.notes.push({ ok: false, text: 'Spelling: Classical Old Norse uses "ok" rather than Modern "og"' });
@@ -1192,7 +1184,8 @@ function analyzeGrammarClause(words) {
       for (const pTok of phraseTokens) {
         if (pTok.notes.some(n => !n.ok)) continue;
         const nomHits = pTok.hits.filter(isNominal);
-        const caseOk = nomHits.some(h => expectedCases.includes(hitCase(h)));
+        const isMascDatI = pTok.clean.endsWith('i') && nomHits.some(h => isNoun(h) && /^m/i.test(hitGen(h)));
+        const caseOk = nomHits.some(h => expectedCases.includes(hitCase(h))) || (expectedCases.includes('DAT') && isMascDatI);
         if (!caseOk) {
           allMatch = false;
           const foundCases = [...new Set(nomHits.map(hitCase).filter(Boolean))].join('/') || 'unknown case';
