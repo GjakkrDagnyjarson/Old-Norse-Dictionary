@@ -1065,7 +1065,7 @@ function analyzeGrammarClause(words) {
   const isAdjHit = (h) => /adj/i.test(h.pos || '');
   const isPrepHit = (h) => /prep/i.test(h.pos || '');
 const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/i.test(h.pos || '') && /SUBJ|PASSIVE/i.test((h.case_name || '') + ' ' + (h.definiteness || '')));
-  const isDetHit = (h) => (/pron/i.test(h.pos || '') && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || '') && !/^(ek|þú|hann|hon|hón|henni|hennar|honum|hans|vér|þér|þeir|þær|þau|þeira|þeirra|þeim|mik|þik|sik|mér|þér|sér|mín|þín|sín|hvat|hverr|hvárr)$/i.test(h.headword || '') && !/^(hon|hón|henni|hennar|honum|hans)$/i.test(h.form || '')) || /^(hinn|sá|þessi|minn|þinn|sinn|várr|yðarr|einn|báðir|allr|margr|sumr|enginn|engi|nokkurr)$/i.test(h.headword || '');
+  const hasDetHit = (h) => (/pron/i.test(h.pos || '') && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || '') && !/^(ek|þú|hann|hon|hón|henni|hennar|honum|hans|vér|þér|þeir|þær|þau|þeira|þeirra|þeim|mik|þik|sik|mér|þér|sér|mín|þín|sín|hvat|hverr|hvárr)$/i.test(h.headword || '') && !/^(hon|hón|henni|hennar|honum|hans)$/i.test(h.form || '')) || /^(hinn|sá|þessi|minn|þinn|sinn|várr|yðarr|einn|báðir|allr|margr|sumr|enginn|engi|nokkurr)$/i.test(h.headword || '');
   const isDefTrig = (h) => /^(hinn|sá|þessi|minn|þinn|sinn|várr|yðarr)$/i.test(h.headword || '');
 
   parsed.forEach(tok => {
@@ -1109,7 +1109,7 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
       const verbAhead = parsed.slice(i + 1).some(t => t.hits.some(isVerbHit));
       const isNomPron = tok.hits.some(h => /^(ek|þú|hann|hon|hón|þat|vér|þér|þeir|þær|þau)$/i.test(tok.raw) && (h.case_name || '').toUpperCase() === 'NOM');
       if (!(verbAhead && isNomPron)) govReq[i] = activeGov;
-      if (tok.hits.some(isNounHit) && !tok.hits.some(isAdjHit) && !tok.hits.some(isDetHit)) activeGov = null;
+      if (tok.hits.some(isNounHit) && !tok.hits.some(isAdjHit) && !tok.hits.some(hasDetHit)) activeGov = null;
     }
   }
 
@@ -1203,7 +1203,7 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
       if (pureNoun && !anyAdj) { nounTok = parsed[j]; }
       else if (pureNoun && !nounTok) { nounTok = parsed[j]; }
     }
-    const isDetHit = !(/^þat$/i.test(cur.raw) && parsed.slice(i + 1, i + 2).some(t => t.hits.some(isVerbHit))) && cur.hits.some(h => isDetHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
+    const hasDetHit = !(/^þat$/i.test(cur.raw) && parsed.slice(i + 1, i + 2).some(t => t.hits.some(isVerbHit))) && cur.hits.some(h => isDetHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
     if (hasDetHit && nounTok) {
       const detHits = cur.hits.filter(h => /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
       const nounHits = nounTok.hits.filter(h => isNounHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
@@ -1256,7 +1256,7 @@ const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/
       }
     }
 
-    const isNounOnly = cur.hits.some(isNounHit) && !isAdjHit && !isDetHit;
+    const isNounOnly = cur.hits.some(isNounHit) && !isAdjHit && !hasDetHit;
     if (isNounOnly && !cur.notes.length) {
       const nounHits = cur.hits.filter(h => isNounHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
       const gov = govReq[i];
