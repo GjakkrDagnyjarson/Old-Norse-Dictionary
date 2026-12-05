@@ -1058,6 +1058,18 @@ function suggestFormForTok(tok, reqCases, reqNum, reqGender, reqDef = '') {
   return '';
 }
 
+function detectOldNorseMutation(raw, headword) {
+  const s1 = (raw || '').toLowerCase();
+  const s2 = (headword || '').toLowerCase();
+  if (!s1 || !s2 || s1 === s2) return '';
+  if (/ǫ/.test(s1) && /a/.test(s2) && !/ǫ/.test(s2)) return 'u-umlaut (a -> ǫ)';
+  if (/ø|œ/.test(s1) && /o|ó/.test(s2)) return 'i-umlaut (o -> ø)';
+  if (/æ/.test(s1) && /á/.test(s2)) return 'i-umlaut (á -> æ)';
+  if (/e/.test(s1) && /jǫ/.test(s2)) return 'breaking (e -> jǫ)';
+  if (/e/.test(s1) && /ja/.test(s2)) return 'breaking (e -> ja)';
+  return '';
+}
+
 function analyzeGrammarClause(words) {
   const isSkaldic = (window.GRAM_MODE === 'skaldic');
   const norm = s => (s || '').toLowerCase().replace(/[^a-záéíóúýæøǫœþð+]/g, '');
