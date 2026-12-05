@@ -1351,7 +1351,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1796446706.99"></script>
+  <script src="app.js?v=1796447259.99"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1406,7 +1406,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796446706.99'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796447259.99'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1472,10 +1472,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1796446706.99 in background
+    // 2. Fetch fresh index.html and app.js?v=1796447259.99 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1796446706.99&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1796447259.99&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
