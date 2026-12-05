@@ -1058,7 +1058,7 @@ function suggestFormForTok(tok, reqCases, reqNum, reqGender, reqDef = '') {
   return '';
 }
 
-function detectOldNorseMutation(raw, headword) {
+window.detectOldNorseMutation = function(raw, headword) {
   const s1 = (raw || '').toLowerCase();
   const s2 = (headword || '').toLowerCase();
   if (!s1 || !s2 || s1 === s2) return '';
