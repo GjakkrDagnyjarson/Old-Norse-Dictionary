@@ -1059,268 +1059,204 @@ function suggestFormForTok(tok, reqCases, reqNum, reqGender, reqDef = '') {
 }
 
 function analyzeGrammarClause(words) {
-  const parsed = words.map(t => ({ raw: t, hits: lookupGrammarToken(t), notes: [] }));
-  const normG = (g, pos = '') => { const raw = (g || '').toLowerCase().replace(/[^mfn]/g, ''); if (raw) return raw; const pm = (pos || '').match(/\b([mfn])\./i); return pm ? pm[1].toLowerCase() : ''; };
-  const isNounHit = (h) => /noun|\b[mfn]\./i.test(h.pos || '') && !/adj|pron|verb|prep/i.test(h.pos || '');
-  const isAdjHit = (h) => /adj/i.test(h.pos || '');
-  const isPrepHit = (h) => /prep/i.test(h.pos || '');
-const isVerbHit = (h) => /^(PRES|PAST|SUBJ)/i.test(h.case_name || '') || (/verb/i.test(h.pos || '') && /SUBJ|PASSIVE/i.test((h.case_name || '') + ' ' + (h.definiteness || '')));
-  const hasDetHit = (h) => (/pron/i.test(h.pos || '') && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || '') && !/^(ek|þú|hann|hon|hón|henni|hennar|honum|hans|vér|þér|þeir|þær|þau|þeira|þeirra|þeim|mik|þik|sik|mér|þér|sér|mín|þín|sín|hvat|hverr|hvárr)$/i.test(h.headword || '') && !/^(hon|hón|henni|hennar|honum|hans)$/i.test(h.form || '')) || /^(hinn|sá|þessi|minn|þinn|sinn|várr|yðarr|einn|báðir|allr|margr|sumr|enginn|engi|nokkurr)$/i.test(h.headword || '');
-  const isDefTrig = (h) => /^(hinn|sá|þessi|minn|þinn|sinn|várr|yðarr)$/i.test(h.headword || '');
+  const isSkaldic = (window.GRAM_MODE === 'skaldic');
+  const norm = s => (s || '').toLowerCase().replace(/[^a-záéíóúýæøǫœþð+]/g, '');
 
-  parsed.forEach(tok => {
-    if (tok.hits && tok.hits.length > 1) {
-      const inf = tok.hits.filter(h => h.source !== 'lemma' || !/base lemma/i.test(h.case_name || ''));
-      if (inf.length) tok.hits = inf;
-    }
-  });
+  const parsed = words.map(w => ({
+    raw: w,
+    clean: norm(w),
+    hits: lookupGrammarToken(w),
+    notes: []
+  }));
 
-  const TWO_WAY = new Set(['í', 'á', 'undir', 'yfir', 'fyrir', 'at', 'við', 'með', 'eptir', 'eftir']);
-  const IMPERS = new Set(['langa', 'þykkja', 'dreyma', 'minna', 'lysta', 'sýnast', 'skorta', 'hungra', 'þyrsta']);
-  const COPULA = new Set(['vera', 'verða', 'heita', 'þykkja']);
-  const govReq = new Array(parsed.length).fill(null);
-  let activeGov = null;
+  // 1. Preposition & Verb Case Government Tables
+  const PREP_GOV = {
+    'af': ['DAT'], 'frá': ['DAT'], 'ór': ['DAT'], 'úr': ['DAT'], 'hjá': ['DAT'],
+    'gegn': ['DAT'], 'mót': ['DAT'], 'móti': ['DAT'], 'undan': ['DAT'], 'handa': ['DAT'],
+    'um': ['ACC'], 'gegnum': ['ACC'], 'fram': ['ACC'], 'umhverfis': ['ACC'],
+    'til': ['GEN'], 'án': ['GEN'], 'milli': ['GEN'], 'miðli': ['GEN'], 'innan': ['GEN'], 'utan': ['GEN'],
+    'í': ['ACC', 'DAT'], 'á': ['ACC', 'DAT'], 'undir': ['ACC', 'DAT'], 'yfir': ['ACC', 'DAT'],
+    'fyrir': ['ACC', 'DAT'], 'at': ['ACC', 'DAT'], 'að': ['ACC', 'DAT'], 'við': ['ACC', 'DAT'],
+    'með': ['ACC', 'DAT'], 'eptir': ['ACC', 'DAT'], 'eftir': ['ACC', 'DAT']
+  };
+
+  const VERB_DAT = new Set(['lyfta', 'hjálpa', 'fagna', 'svara', 'heita', 'þykkja', 'unna', 'trúa', 'bregða', 'kasta', 'skjóta']);
+  const VERB_GEN = new Set(['bíða', 'leita', 'njóta', 'geta', 'spyrja', 'missa', 'þurfa', 'krefja', 'hefna']);
+  const CONJ_ADV = new Set(['ok', 'og', 'en', 'eða', 'er', 'sem', 'þar', 'þá', 'því', 'ef', 'svá', 'hér', 'nú', 'eigi', 'ekki', 'at', 'að']);
+
+  const hitPos = h => (h.pos || '').toLowerCase();
+  const hitCase = h => (h.case_name || '').toUpperCase();
+  const hitNum = h => (h.number || '').toUpperCase();
+  const hitGen = h => (h.gender || '').toLowerCase();
+
+  const isNoun = h => hitPos(h) === 'noun';
+  const isAdj = h => hitPos(h) === 'adj';
+  const isDet = h => /^(pron|det)$/.test(hitPos(h)) && /^(NOM|ACC|DAT|GEN)$/.test(hitCase(h));
+  const isVerb = h => hitPos(h) === 'verb';
+  const isNominal = h => isNoun(h) || isAdj(h) || isDet(h);
+
+  // 2. Modern Icelandic & Classical Orthography Check
+  const MODERN_OVERRIDES = {
+    'hnitast': 'Modern Icelandic -st mediopassive — use Classical Old Norse "hnitask"',
+    'barðist': 'Modern Icelandic -st mediopassive — use Classical Old Norse "barðumk" (1sg) or "barðisk" (3sg)',
+    'verðskuldað': 'Modern Icelandic neuter -ð participle — use Classical Old Norse "verðskuldat"',
+    'grugguðu': 'Modern Icelandic form — use Classical Old Norse "gruggóttu" (from gruggóttr)'
+  };
 
   for (let i = 0; i < parsed.length; i++) {
     const tok = parsed[i];
-    if (!tok.hits.length) continue;
-    const rawLow = tok.raw.toLowerCase();
-    const pHit = tok.hits.find(h => isPrepHit(h) && (TWO_WAY.has(rawLow) || inferGovCases(h, 'prep')));
-    if (pHit && rawLow !== 'ok') {
-      const _pc = inferGovCases(pHit, 'prep'); activeGov = { cases: TWO_WAY.has(rawLow) ? ['ACC', 'DAT'] : (Array.isArray(_pc) ? _pc : String(_pc || '').split(/\W+/).filter(Boolean)), source: 'prep', headword: pHit.headword };
+    const c = tok.clean;
+    if (!c) continue;
+
+    if (MODERN_OVERRIDES[c]) {
+      tok.notes.push({ ok: false, text: MODERN_OVERRIDES[c] });
       continue;
     }
-    const vHit = tok.hits.find(isVerbHit);
-    if (vHit) {
-      const hw = (vHit.headword || '').toLowerCase();
-      if (COPULA.has(hw)) activeGov = { cases: ['NOM'], source: 'copula', headword: vHit.headword };
-      else {
-        const vcRaw = inferGovCases(vHit, 'verb');
-        const vc = Array.isArray(vcRaw) ? vcRaw : (vcRaw ? String(vcRaw).split(/[\s,/]+/).filter(Boolean) : []);
-        activeGov = vc.length ? { cases: vc, source: 'verb', headword: vHit.headword } : null;
+
+    if (c.endsWith('st') && c.length > 4 && tok.hits.some(isVerb)) {
+      tok.notes.push({
+        ok: false,
+        text: `Modern Icelandic mediopassive "-st" on "${tok.raw}" — Classical Old Norse uses "-sk" (or "-mk" for 1sg)`
+      });
+      continue;
+    }
+
+    if (c === 'og') {
+      tok.notes.push({ ok: false, text: 'Spelling: Classical Old Norse uses "ok" rather than Modern "og"' });
+      continue;
+    }
+
+    if (!tok.hits.length) {
+      if (CONJ_ADV.has(c) || PREP_GOV[c]) {
+        tok.notes.push({ ok: true, text: `Valid invariant particle/preposition "${tok.raw}"` });
+      } else {
+        tok.notes.push({ ok: false, text: `Unrecognized form "${tok.raw}" — check spelling, umlaut, or inflection` });
       }
-      continue;
-    }
-    if (/^(ok|en|eða|heldr|því|at|ef|er|sem)$/i.test(rawLow) && !tok.hits.some(h => isNounHit(h) || isAdjHit(h) || isDetHit(h))) {
-      activeGov = null;
-      continue;
-    }
-    if (activeGov && tok.hits.some(h => /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''))) {
-      const verbAhead = parsed.slice(i + 1).some(t => t.hits.some(isVerbHit));
-      const isNomPron = tok.hits.some(h => /^(ek|þú|hann|hon|hón|þat|vér|þér|þeir|þær|þau)$/i.test(tok.raw) && (h.case_name || '').toUpperCase() === 'NOM');
-      if (!(verbAhead && isNomPron)) govReq[i] = activeGov;
-      if (tok.hits.some(isNounHit) && !tok.hits.some(isAdjHit) && !tok.hits.some(hasDetHit)) activeGov = null;
     }
   }
 
-  const has3rdSubj = parsed.some(t => t.hits.some(h => (/^(hann|hon|hón|þat|þeir|þær|þau)$/i.test(t.raw) || isNounHit(h)) && (h.case_name || '').toUpperCase() === 'NOM'));
-  const has12Subj = parsed.some(t => t.hits.some(h => /^(ek|þú|vér|þér)$/i.test(t.raw) && (h.case_name || '').toUpperCase() === 'NOM'));
+  // 3. Preposition & Verb Case Government Pass
+  for (let i = 0; i < parsed.length; i++) {
+    const tok = parsed[i];
+    if (tok.notes.some(n => !n.ok)) continue;
 
+    const reqCases = PREP_GOV[tok.clean];
+    const isVerbGov = !reqCases && tok.hits.some(h => isVerb(h) && (VERB_DAT.has((h.headword || '').toLowerCase()) || VERB_GEN.has((h.headword || '').toLowerCase())));
+
+    if (!reqCases && !isVerbGov) continue;
+
+    let expectedCases = reqCases;
+    let govLabel = `Preposition "${tok.raw}"`;
+
+    if (!expectedCases && isVerbGov) {
+      const vHit = tok.hits.find(h => isVerb(h) && (VERB_DAT.has((h.headword || '').toLowerCase()) || VERB_GEN.has((h.headword || '').toLowerCase())));
+      const hw = (vHit.headword || '').toLowerCase();
+      expectedCases = VERB_DAT.has(hw) ? ['DAT'] : ['GEN'];
+      govLabel = `Verb "${vHit.headword}"`;
+    }
+
+    const windowLimit = isSkaldic ? Math.min(parsed.length, i + 6) : Math.min(parsed.length, i + 5);
+    const phraseTokens = [];
+    for (let j = i + 1; j < windowLimit; j++) {
+      const cand = parsed[j];
+      if (PREP_GOV[cand.clean]) break;
+      if (cand.clean === 'ok' || cand.clean === 'eða') continue;
+      if (CONJ_ADV.has(cand.clean)) break;
+      if (cand.hits.some(isVerb) && !cand.hits.some(isNominal)) break;
+      if (cand.hits.some(isNominal)) {
+        phraseTokens.push(cand);
+        if (!isSkaldic && cand.hits.some(isNoun)) {
+          const nextTok = parsed[j + 1];
+          if (nextTok && nextTok.hits.some(isDet)) {
+            phraseTokens.push(nextTok);
+          }
+          break;
+        }
+      }
+    }
+
+    if (phraseTokens.length) {
+      let allMatch = true;
+      for (const pTok of phraseTokens) {
+        if (pTok.notes.some(n => !n.ok)) continue;
+        const nomHits = pTok.hits.filter(isNominal);
+        const caseOk = nomHits.some(h => expectedCases.includes(hitCase(h)));
+        if (!caseOk) {
+          allMatch = false;
+          const foundCases = [...new Set(nomHits.map(hitCase).filter(Boolean))].join('/') || 'unknown case';
+          pTok.notes.push({
+            ok: false,
+            text: `${govLabel} requires ${expectedCases.join('/')} case, but "${pTok.raw}" is ${foundCases}`
+          });
+        }
+      }
+      if (allMatch) {
+        tok.notes.push({ ok: true, text: `${govLabel} governs ${expectedCases.join('/')} case properly` });
+      }
+    } else if (reqCases) {
+      tok.notes.push({ ok: true, text: `Preposition "${tok.raw}" (${reqCases.join('/')})` });
+    }
+  }
+
+  // 4. Noun Phrase Agreement Pass (Determiner / Adjective + Noun)
   for (let i = 0; i < parsed.length; i++) {
     const cur = parsed[i];
-    const modEarly = /ur$/i.test(cur.raw) ? detectModernScandinavian(cur.raw) : null;
-    if (modEarly) {
-      cur.notes.push({ ok: false, text: `✗ ${modEarly.lang} spelling detected — in Old Norse use "${modEarly.suggestion}"` });
-      continue;
-    }
-    if (!cur.hits.length) {
-      const mod = detectModernScandinavian(cur.raw);
-      cur.notes.push(mod ? { ok: false, text: `✗ ${mod.lang} spelling detected — in Old Norse use "${mod.suggestion}"` } : { ok: false, text: `✗ Unrecognized wordform — check spelling or diacritics` });
-      continue;
-    }
-    const cleanTyped = cur.raw.toLowerCase().replace(/^[^a-záéíóúýæœǫþð]+|[^a-záéíóúýæœǫþð]+$/gi, '');
-    const normOrtho = (s) => (s || '').toLowerCase().replace(/ö/g, 'ǫ');
-    const exactOrtho = cur.hits.some(h => h.source === 'derived' || h.source === 'compound' || (h.headword && h.headword.includes(' + ')) || normOrtho(h.form) === normOrtho(cleanTyped) || normOrtho(h.headword) === normOrtho(cleanTyped));
-    if (!exactOrtho) {
-      const pHit = cur.hits.find(h => h.form && normOrtho(h.form) !== normOrtho(cleanTyped)) || cur.hits.find(Boolean);
-      const pForm = pHit ? (pHit.form || pHit.headword) : '';
-      if (pForm) cur.notes.push({ ok: false, text: `✗ Spelling / orthography error ("${cur.raw}") — use "${pForm}"` });
-    }
-    if (/^(sik|sér|sín)$/i.test(cur.raw)) {
-      cur.notes.push((has12Subj && !has3rdSubj)
-        ? { ok: false, text: `✗ Reflexive "${cur.raw}" requires a 3rd-person subject` }
-        : { ok: true, text: `✓ Reflexive pronoun "${cur.raw}" refers to 3rd-person subject` });
-      continue;
-    }
-    const subjP = getPronPerson(cur.raw);
-    if (subjP) {
-      const win = [...parsed.slice(Math.max(0, i - 2), i), ...parsed.slice(i + 1, i + 5)];
-      const vTok = win.find(t => t.hits.some(isVerbHit));
-      if (vTok) {
-        const vHits = vTok.hits.filter(isVerbHit);
-        const vForms = vHits.map(h => (h.number || '').toUpperCase());
-        const impHit = vHits.find(h => IMPERS.has((h.headword || '').toLowerCase()));
-        if (impHit && (cur.hits[0].case_name || '').toUpperCase() === 'NOM') {
-          const sugE = suggestFormForTok(cur, ['ACC', 'DAT'], subjP.slice(1));
-          cur.notes.push({ ok: false, text: `✗ Impersonal verb "${impHit.headword}" takes ACC/DAT experiencer, not NOM${sugE ? ` — use "${sugE}"` : ''}` });
-        } else if (vForms.includes(subjP)) {
-          cur.notes.push({ ok: true, text: `✓ Grammatically correct — agrees with verb "${vTok.raw}" (${subjP})` });
-        } else if (vForms.some(v => /^(SG|PL)$/.test(v))) {
-          const sugV = suggestFormForTok(vTok, [subjP], subjP.slice(-2));
-          cur.notes.push({ ok: false, text: `✗ Subject (${subjP}) does not match verb "${vTok.raw}" (${[...new Set(vForms.filter(v => /^(SG|PL)$/.test(v)))].join('/')})${sugV ? ` — use "${sugV}"` : ''}` });
-        }
-      }
-    }
-    const vGov = govReq[i] ? null : cur.hits.find(isVerbHit);
-    if (vGov && !/^(ok|hvat)$/i.test(cur.raw)) {
-      if (i >= 2 && !/^(hvat|hverr|hvar|hvé|hví|ef|at|er|sem)$/i.test(parsed[0].raw)) {
-        const prev = parsed[i - 1], first = parsed[0];
-        const firstAdv = first.hits.some(h => /adv|prep/i.test(h.pos || '')) && !first.hits.some(h => /^(ek|þú|hann|hon|hón|þat|vér|þér|þeir|þær|þau)$/i.test(first.raw));
-        const prevSubj = prev && prev.hits.some(h => (h.case_name || '').toUpperCase() === 'NOM' && (/^(ek|þú|hann|hon|hón|þat|vér|þér|þeir|þær|þau)$/i.test(prev.raw) || isNounHit(h)));
-        if (firstAdv && prevSubj) cur.notes.push({ ok: false, text: `✗ V2 word-order rule: invert verb "${cur.raw}" before subject "${prev.raw}"` });
-      }
-      const req = inferGovCases(vGov, 'verb');
-      if (req) {
-        const obj = parsed.slice(i + 1, i + 6).find(t => !t.hits.some(isPrepHit) && t.hits.some(h => /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || '')));
-        if (obj) {
-          const oCases = [...new Set(obj.hits.map(h => (h.case_name || '').toUpperCase()).filter(c => /^(NOM|ACC|DAT|GEN)$/.test(c)))];
-          if (oCases.some(c => req.includes(c))) cur.notes.push({ ok: true, text: `✓ Verb "${vGov.headword}" governs ${req} (matches "${obj.raw}")` });
-          else if (oCases.length) cur.notes.push({ ok: false, text: `✗ Verb "${vGov.headword}" governs ${req}, but "${obj.raw}" is ${oCases.join('/')}` });
-        }
-      }
-    }
-    const pHit = cur.hits.find(h => isPrepHit(h) && (TWO_WAY.has(cur.raw.toLowerCase()) || inferGovCases(h, 'prep')));
-    if (pHit && cur.raw.toLowerCase() !== 'ok') {
-      const pRaw2 = inferGovCases(pHit, 'prep');
-      const rawReq = TWO_WAY[cur.raw.toLowerCase()] ? ['ACC', 'DAT'] : (Array.isArray(pRaw2) ? pRaw2 : String(pRaw2 || '').toUpperCase().match(/\b(NOM|ACC|DAT|GEN)\b/g) || []);
-      const req = [...new Set(rawReq.map(c => c.toUpperCase()).filter(c => /^(NOM|ACC|DAT|GEN)$/.test(c)))];
-      const tgt = parsed.slice(i + 1, i + 5).find(t => t.hits.some(h => /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''))) ||
-                  parsed.slice(Math.max(0, i - 3), i).reverse().find(t => t.hits.some(h => isNounHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || '')));
-      if (tgt) {
-        const tCases = [...new Set(tgt.hits.map(h => (h.case_name || '').toUpperCase()).filter(c => /^(NOM|ACC|DAT|GEN)$/.test(c)))];
-        if (tCases.some(c => req.includes(c)) || (req.includes('GEN') && /(ajar|s|na)$/i.test(tgt.raw))) {
-          cur.notes.push({ ok: true, text: `✓ Preposition "${pHit.headword}" governs ${req.join('/')} (matches "${tgt.raw}")` });
-        } else if (tCases.length) {
-          cur.notes.push({ ok: false, text: `✗ Preposition "${pHit.headword}" governs ${req.join('/')}, but "${tgt.raw}" is ${tCases.join('/')}` });
-        }
-      }
-    }
-    let nounTok = null;
-    for (let j = i + 1; j < Math.min(parsed.length, i + 5); j++) {
-      if (parsed[j].hits.some(h => isVerbHit(h) || isPrepHit(h))) break;
-      const pureNoun = parsed[j].hits.some(h => isNounHit(h) && !isAdjHit(h) && !isDetHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
-      const anyAdj = parsed[j].hits.some(isAdjHit);
-      if (pureNoun && !anyAdj) { nounTok = parsed[j]; }
-      else if (pureNoun && !nounTok) { nounTok = parsed[j]; }
-    }
-    const hasDetHit = !(/^þat$/i.test(cur.raw) && parsed.slice(i + 1, i + 2).some(t => t.hits.some(isVerbHit))) && cur.hits.some(h => isDetHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
-    if (hasDetHit && nounTok) {
-      const detHits = cur.hits.filter(h => /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
-      const nounHits = nounTok.hits.filter(h => isNounHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
-      const gov = govReq[i];
-      const full = detHits.find(d => nounHits.some(n => (d.case_name || '').toUpperCase() === (n.case_name || '').toUpperCase() && (d.number || '').toUpperCase() === (n.number || '').toUpperCase() && (!normG(d.gender, d.pos) || !normG(n.gender, n.pos) || normG(d.gender, d.pos) === normG(n.gender, n.pos)) && (!gov || gov.cases.includes((d.case_name || '').toUpperCase()))));
-      if (full) {
-        cur.notes.push({ ok: true, text: `✓ Grammatically correct — agrees with "${nounTok.raw}" (${normG(full.gender, full.pos) ? normG(full.gender, full.pos) + '. ' : ''}${full.case_name.toUpperCase()} ${full.number.toUpperCase()})` });
-      } else {
-        const n0 = nounHits.find(Boolean);
-      if (cur.hits.some(h => isVerbHit(h) && !/part|inf/i.test((h.pos || '') + ' ' + (h.form_label || '')))) { /* finite verb precedence */ } else {
-        const tCases = gov ? gov.cases : (n0 ? [n0.case_name.toUpperCase()] : []);
-        const sug = suggestFormForTok(cur, tCases, n0 ? n0.number : '', n0 ? normG(n0.gender, n0.pos) : '');
-        if (gov && !detHits.some(d => gov.cases.includes((d.case_name || '').toUpperCase()))) {
-          cur.notes.push({ ok: false, text: `✗ ${gov.source === 'prep' ? 'Preposition' : 'Verb'} "${gov.headword}" requires ${gov.cases.join('/')} on "${cur.raw}"${sug ? ` — use "${sug}"` : ''}` });
-        } else {
-          cur.notes.push({ ok: false, text: `✗ Case/number/gender mismatch between "${cur.raw}" and "${nounTok.raw}"${sug ? ` — use "${sug}"` : ''}` });
-        }
+    if (cur.notes.some(n => !n.ok)) continue;
+
+    const modHits = cur.hits.filter(h => isAdj(h) || isDet(h));
+    if (!modHits.length) continue;
+    if (cur.hits.some(isNoun) && !cur.hits.some(isAdj)) continue;
+
+    const searchOffsets = isSkaldic ? [-2, -1, 1, 2, 3] : [-1, 1, 2];
+    let headNoun = null;
+    for (const off of searchOffsets) {
+      const cand = parsed[i + off];
+      if (cand && cand.hits.some(isNoun)) {
+        headNoun = cand;
+        break;
       }
     }
 
-    const isAdjHit = !hasDetHit && !vGov && cur.hits.some(h => isAdjHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
-    if (isAdjHit && !cur.notes.length) {
-      const adjHits = cur.hits.filter(h => isAdjHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
-      const gov = govReq[i];
-      const prevDet = parsed.slice(Math.max(0, i - 2), i).find(t => t.hits.some(isDefTrig));
-      const nounDef = nounTok && nounTok.hits.some(h => (h.definiteness || '').toUpperCase() === 'DEF');
-      const reqDef = (prevDet || nounDef) ? 'WEAK' : 'INDEF';
+    if (!headNoun) continue;
 
-      if (nounTok) {
-        const nounHits = nounTok.hits.filter(h => isNounHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
-        const cng = adjHits.filter(a => nounHits.some(n => (a.case_name || '').toUpperCase() === (n.case_name || '').toUpperCase() && (a.number || '').toUpperCase() === (n.number || '').toUpperCase() && (!normG(a.gender, a.pos) || !normG(n.gender, n.pos) || normG(a.gender, a.pos) === normG(n.gender, n.pos)) && (!gov || gov.cases.includes((a.case_name || '').toUpperCase()))));
-        const full = cng.find(a => !a.definiteness || a.definiteness.toUpperCase() === reqDef);
-        const n0 = nounHits.find(Boolean);
-        const tCases = gov ? gov.cases : (n0 ? [n0.case_name.toUpperCase()] : []);
-        const sug = suggestFormForTok(cur, tCases, n0 ? n0.number : '', n0 ? normG(n0.gender, n0.pos) : '', reqDef);
+    const nounHits = headNoun.hits.filter(isNoun);
+    const agreement = modHits.find(m =>
+      nounHits.some(n =>
+        (!hitCase(m) || !hitCase(n) || hitCase(m) === hitCase(n)) &&
+        (!hitNum(m) || !hitNum(n) || hitNum(m) === hitNum(n)) &&
+        (!hitGen(m) || !hitGen(n) || hitGen(m) === hitGen(n))
+      )
+    );
 
-        if (full) {
-          cur.notes.push({ ok: true, text: `✓ Grammatically correct — agrees with "${nounTok.raw}" (${normG(full.gender, full.pos) ? normG(full.gender, full.pos) + '. ' : ''}${full.case_name.toUpperCase()} ${full.number.toUpperCase()} ${reqDef})` });
-        } else if (cng.length) {
-          cur.notes.push({ ok: false, text: reqDef === 'WEAK'
-            ? `✗ Weak adjective declension required after "${prevDet ? prevDet.raw : nounTok.raw}"${sug ? ` — use "${sug}"` : ''}`
-            : `✗ Strong (indefinite) adjective declension required without definite article${sug ? ` — use "${sug}"` : ''}` });
-        } else if (gov && !adjHits.some(a => gov.cases.includes((a.case_name || '').toUpperCase()))) {
-          cur.notes.push({ ok: false, text: `✗ ${gov.source === 'prep' ? 'Preposition' : 'Verb'} "${gov.headword}" requires ${gov.cases.join('/')} on adjective "${cur.raw}"${sug ? ` — use "${sug}"` : ''}` });
-        } else {
-        const sugHint = (sug && sug.toLowerCase() !== cur.raw.toLowerCase()) ? ` — use "${sug}"` : "";
-        cur.notes.push({ ok: false, text: `Adjective "${cur.raw}" does not agree with noun "${nounTok.raw}"${sugHint}` });
-      }
-        }
-      }
-    }
-
-    const isNounOnly = cur.hits.some(isNounHit) && !isAdjHit && !hasDetHit;
-    if (isNounOnly && !cur.notes.length) {
-      const nounHits = cur.hits.filter(h => isNounHit(h) && /^(NOM|ACC|DAT|GEN)$/i.test(h.case_name || ''));
-      const gov = govReq[i];
-      if (gov && nounHits.length) {
-        const gMatch = nounHits.find(n => gov.cases.includes((n.case_name || '').toUpperCase()));
-        if (gMatch) cur.notes.push({ ok: true, text: `✓ Grammatically correct — ${gMatch.case_name.toUpperCase()} ${gMatch.number.toUpperCase()} governed by "${gov.headword}"` });
-        else {
-          const n0 = nounHits[0];
-          const sugN = suggestFormForTok(cur, gov.cases, n0.number, normG(n0.gender, n0.pos));
-          cur.notes.push({ ok: false, text: `✗ ${gov.source === 'prep' ? 'Preposition' : 'Verb'} "${gov.headword}" governs ${gov.cases.join('/')}, but "${cur.raw}" is ${[...new Set(nounHits.map(n => n.case_name.toUpperCase()))].join('/')}${sugN ? ` — use "${sugN}"` : ''}` });
-        }
-      } else if (!gov && nounHits.some(n => (n.case_name || '').toUpperCase() === 'NOM')) {
-        const vTok = parsed.find((t, idx) => idx !== i && !govReq[idx] && t.hits.some(isVerbHit));
-        if (vTok) {
-          const nNums = [...new Set(nounHits.filter(n => (n.case_name || '').toUpperCase() === 'NOM').map(n => (n.number || '').toUpperCase()))];
-          const vPers = [...new Set(vTok.hits.filter(isVerbHit).map(v => (v.number || '').toUpperCase()))];
-          const exp3 = nNums.map(num => `3${num}`);
-          if (exp3.some(p => vPers.includes(p))) {
-            cur.notes.push({ ok: true, text: `✓ Subject noun agrees with verb "${vTok.raw}" (${exp3.filter(p => vPers.includes(p)).join('/')})` });
-          }
-        }
-      }
-    }
-
-    if (!cur.notes.length) {
-      const top = cur.hits[0];
-      const g = (top.gender || '').toLowerCase().replace(/[^mfn]/g, '');
-      const _det = [(g ? g + '.' : ''), top.case_name, top.number].filter(Boolean).join(' ');
-      const _prev = parsed.slice(Math.max(0, i - 3), i).reverse().find(t => t.hits && t.hits.some(h => /pron|adj|verb|prep/i.test(h.pos || '')));
-      cur.notes.push({ ok: true, text: _prev && _det ? `✓ Grammatically correct — agrees with "${_prev.raw}" (${_det})` : (_det ? `✓ Grammatically correct (${_det})` : '✓ Grammatically correct') });
+    if (agreement) {
+      const desc = [hitCase(agreement), hitNum(agreement), hitGen(agreement)].filter(Boolean).join(' ');
+      cur.notes.push({
+        ok: true,
+        text: `Agrees with "${headNoun.raw}" (${desc || 'valid inflection'})`
+      });
+    } else {
+      const mDesc = [...new Set(modHits.map(m => `${hitCase(m)} ${hitNum(m)} ${hitGen(m)}`.trim()))].join(' or ');
+      const nDesc = [...new Set(nounHits.map(n => `${hitCase(n)} ${hitNum(n)} ${hitGen(n)}`.trim()))].join(' or ');
+      cur.notes.push({
+        ok: false,
+        text: `Agreement mismatch: "${cur.raw}" (${mDesc}) does not match "${headNoun.raw}" (${nDesc})`
+      });
     }
   }
-  const hasNomPron = parsed.some(t => t.hits.some(h => /^(ek|þú|hann|hon|vér|þér|þeir)$/i.test(t.raw) && /^(NOM|)$/i.test(h.case_name || '')));
-  const hasAnyVerb = parsed.some(t => t.hits.some(isVerbHit));
-  if (hasNomPron && !hasAnyVerb) {
-    const target = parsed.find(t => !/^(ek|þú|hann|hon|vér|þér|þeir)$/i.test(t.raw) && !t.notes.some(n => !n.ok));
-    if (target) target.notes.push({ ok: false, text: '⚠ Clause has a nominative pronoun subject but no finite verb' });
+
+  // 5. Finalize Validated Notes for Clean Tokens
+  for (const tok of parsed) {
+    if (!tok.notes.length && tok.hits.length) {
+      const top = tok.hits[0];
+      const meta = [top.pos, top.case_name, top.number, top.gender].filter(Boolean).join(' · ');
+      tok.notes.push({
+        ok: true,
+        text: `${top.headword || tok.raw}${meta ? ' (' + meta + ')' : ''}`
+      });
+    }
   }
+
   return parsed;
-}
-
-function detectOldNorseMutation(surface, headword) {
-  const s = (surface || '').toLowerCase().replace(/^[^a-záéíóúýæœøǫþð]+|[^a-záéíóúýæœøǫþð]+$/gi, '').replace(/ö/g, 'ǫ');
-  const h = (headword || '').toLowerCase().split(' + ').pop().replace(/[^a-záéíóúýæœøǫþð]/gi, '').replace(/ö/g, 'ǫ');
-  if (!s || !h || s === h || s.length < 3 || h.length < 3) return '';
-  const stemH = h.slice(0, Math.min(5, h.length));
-  const stemS = s.slice(0, Math.min(5, s.length));
-  if (/a/.test(stemH) && /ǫ/.test(stemS) && !/ǫ/.test(stemH)) return 'u-umlaut (a → ǫ)';
-  const iRules = [
-    [/a/, /e/, 'i-umlaut (a → e)'],
-    [/á/, /æ/, 'i-umlaut (á → æ)'],
-    [/o/, /ø/, 'i-umlaut (o → ø)'],
-    [/ó/, /œ/, 'i-umlaut (ó → œ)'],
-    [/u/, /y/, 'i-umlaut (u → y)'],
-    [/ú/, /ý/, 'i-umlaut (ú → ý)'],
-    [/au/, /ey/, 'i-umlaut (au → ey)'],
-    [/j[úó]/, /ý/, 'i-umlaut (jú/jó → ý)']
-  ];
-  for (const [rFrom, rTo, label] of iRules) {
-    if (rFrom.test(stemH) && rTo.test(stemS) && !rTo.test(stemH)) return label;
-  }
-  if (/e/.test(stemH) && /jǫ/.test(stemS) && !/jǫ/.test(stemH)) return 'breaking + u-umlaut (e → jǫ)';
-  if (/e/.test(stemH) && /ja/.test(stemS) && !/ja/.test(stemH)) return 'breaking (e → ja)';
-  return '';
 }
 
 window.GRAM_MODE = window.GRAM_MODE || 'standard';
