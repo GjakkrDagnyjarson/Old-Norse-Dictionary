@@ -774,7 +774,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   border-bottom: 1px solid rgba(218,165,50,0.35); padding-bottom: 10px; margin-bottom: 12px;
 }
 #cleanSearchRow { display: flex; gap: 8px; margin-bottom: 10px; }
-#cleanSearchInput {
+#cleanSearchInput, #cleanDefInput {
   flex: 1; padding: 10px 12px; border-radius: 8px;
   border: 1px solid rgba(218,165,50,0.45); background: #221309;
   color: #f5deb3; font-size: 16px; outline: none;
@@ -2107,8 +2107,9 @@ window.openFullscreenView = function(v) {
     <h2 style="margin:0;font-size:20px;color:#ffd27d;">Search Dictionary</h2>
     <button id="cleanSearchHome" type="button" onclick="closeCleanSearch()">Home</button>
   </div>
-  <div id="cleanSearchRow">
-    <input id="cleanSearchInput" type="text" placeholder="Type Old Norse or English..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" oninput="runCleanSearch(this.value)">
+  <div id="cleanSearchRow" style="display:flex;gap:6px;align-items:center;">
+    <input id="cleanSearchInput" type="text" style="flex:1;min-width:0;" placeholder="Old Norse word..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" oninput="var d=document.getElementById('cleanDefInput');if(d&&this.value)d.value='';runCleanSearch(this.value,'headword')">
+    <input id="cleanDefInput" type="text" style="flex:1;min-width:0;" placeholder="English definition..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" oninput="var h=document.getElementById('cleanSearchInput');if(h&&this.value)h.value='';runCleanSearch(this.value,'def')">
     <button id="cleanSearchClear" type="button" onclick="clearCleanSearch()">Clear</button>
   </div>
   <div id="cleanSearchStatus" style="font-size:13px;color:#e6c088;margin-bottom:6px;">Type a word to search...</div>
@@ -2118,6 +2119,8 @@ window.openFullscreenView = function(v) {
 window.openCleanSearch = function() {
   const ov = document.getElementById("cleanSearchOverlay");
   const inp = document.getElementById("cleanSearchInput");
+  const dinp = document.getElementById("cleanDefInput");
+  if (dinp) dinp.value = "";
   if (ov) ov.classList.add("open");
   if (inp) setTimeout(() => inp.focus(), 50);
 };
@@ -2144,7 +2147,8 @@ window.clearCleanSearch = function() {
   if (grid) grid.innerHTML = "";
   if (st) st.textContent = "Type a word to search...";
 };
-window.runCleanSearch = function(raw) {
+window.runCleanSearch = function(raw, mode) {
+  mode = mode || "headword";
   const q = (raw || "").trim().toLowerCase();
   const grid = document.getElementById("cleanSearchGrid");
   const st = document.getElementById("cleanSearchStatus");
@@ -2161,6 +2165,7 @@ window.runCleanSearch = function(raw) {
   try {
     const seen = new Set();
     const rows = [];
+    if (mode === "headword") {
     const s1 = _db.prepare("SELECT * FROM lemmas WHERE lower(headword) LIKE ? ORDER BY CASE WHEN lower(headword) = ? THEN 0 ELSE 1 END, length(headword), sort_key, headword LIMIT 100");
     s1.bind([q + "%", q]);
     while (s1.step()) {
@@ -2177,8 +2182,9 @@ window.runCleanSearch = function(raw) {
       }
       sWf.free();
     } catch (e) {}
-    if (q.length >= 2 && rows.length < 100) {
-      const s2 = _db.prepare("SELECT * FROM lemmas WHERE lower(coalesce(zoega_def,'') || ' ' || coalesce(cleasby_def,'') || ' ' || coalesce(onp_def,'')) LIKE ? ORDER BY sort_key, headword LIMIT 80");
+    }
+    if (mode === "def" && q.length >= 2) {
+      const s2 = _db.prepare("SELECT * FROM lemmas WHERE lower(coalesce(zoega_def,'') || ' ' || coalesce(cleasby_def,'') || ' ' || coalesce(onp_def,'')) LIKE ? ORDER BY sort_key, headword LIMIT 100");
       s2.bind(["%" + q + "%"]);
       while (s2.step()) {
         const r = s2.getAsObject();
