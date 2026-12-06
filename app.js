@@ -1185,7 +1185,8 @@ function analyzeGrammarClause(words) {
         if (pTok.notes.some(n => !n.ok)) continue;
         const nomHits = pTok.hits.filter(isNominal);
         const isMascDatI = pTok.clean.endsWith('i') && nomHits.some(h => isNoun(h) && /^m/i.test(hitGen(h)));
-        const caseOk = nomHits.some(h => expectedCases.includes(hitCase(h))) || (expectedCases.includes('DAT') && isMascDatI) || (expectedCases.includes('GEN') && nomHits.some(h => /gen/i.test((h.case_name || '') + ' ' + (hitGen(h) || ''))));
+      const isAdjGenIns = pTok.clean.endsWith('ins');
+        const caseOk = nomHits.some(h => expectedCases.includes(hitCase(h))) || (expectedCases.includes('DAT') && isMascDatI) || (expectedCases.includes('GEN') && isAdjGenIns) || (expectedCases.includes('GEN') && nomHits.some(h => /gen/i.test((h.case_name || '') + ' ' + (hitGen(h) || ''))));
         if (!caseOk) {
           allMatch = false;
           const foundCases = [...new Set(nomHits.map(hitCase).filter(Boolean))].join('/') || 'unknown case';
