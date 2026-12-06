@@ -26,7 +26,7 @@ function esc(s) {
 
 function renderHome() {
   if ($('listCard')) $('listCard').style.display = 'none';
-  if ($('detailCard')) $('detailCard').style.display = 'none';
+  if ($('detailCard')) if (!($('fullTitle') && $('fullTitle').textContent === 'Grammar')) $('detailCard').style.display = 'none';
   if ($('homeBtn')) $('homeBtn').style.display = 'none';
   if ($('subStatus')) { $('subStatus').style.display = 'none'; $('subStatus').textContent = ''; }
   if ($('root')) $('root').classList.remove('open');
@@ -1525,4 +1525,10 @@ async function handleUpdateClick() {
   } catch (err) {
     notify('Offline — using cached Version ' + ($('appVersion') ? $('appVersion').textContent : ''));
   }
+}
+
+
+if (document.getElementById("fullTitle") && document.getElementById("fullTitle").textContent === "Grammar") {
+  var dc = document.getElementById("detailCard");
+  if (dc && !dc.innerHTML.trim()) openGrammarTool();
 }
