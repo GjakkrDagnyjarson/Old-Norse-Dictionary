@@ -2123,7 +2123,7 @@ window.openCleanSearch = function() {
 };
 window.closeCleanSearch = function() {
   const ov = document.getElementById("cleanSearchOverlay");
-  if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); }
+  if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); } const fs = document.getElementById("fullScreenPage"); if (fs) fs.classList.remove("active");
   if (typeof openFullscreenView === "function") openFullscreenView("home");
 };
 window.clearCleanSearch = function() {
