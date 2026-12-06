@@ -2123,8 +2123,18 @@ window.openCleanSearch = function() {
 };
 window.closeCleanSearch = function() {
   const ov = document.getElementById("cleanSearchOverlay");
-  if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); } const fs = document.getElementById("fullScreenPage"); if (fs) fs.classList.remove("active");
-  if (typeof openFullscreenView === "function") openFullscreenView("home");
+  if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); }
+  const fs = document.getElementById("fullScreenPage");
+  if (fs) fs.classList.remove("active");
+  ["root", "homeVersionFooter", "homeStatsBanner"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = id === "root" ? "" : "block";
+  });
+  const ao = document.getElementById("carvedAlphaOverlay");
+  if (ao) ao.style.display = "flex";
+  document.body.style.backgroundImage = "";
+  document.body.style.backgroundColor = "";
+  if (typeof openFullScreenView === "function") openFullScreenView("home");
 };
 window.clearCleanSearch = function() {
   const inp = document.getElementById("cleanSearchInput");
