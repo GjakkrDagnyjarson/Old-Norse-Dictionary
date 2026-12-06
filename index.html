@@ -2149,6 +2149,13 @@ window.clearCleanSearch = function() {
 };
 window.runCleanSearch = function(raw, mode) {
   mode = mode || "headword";
+  if (mode === "headword" && raw) {
+    raw = raw.replace(/ae/gi, m => m[0] === "A" ? "Æ" : "æ")
+             .replace(/oe/gi, m => m[0] === "O" ? "Œ" : "œ")
+             .replace(/th/gi, m => m[0] === "T" ? "Þ" : "þ")
+             .replace(/dh/gi, m => m[0] === "D" ? "Ð" : "ð")
+             .replace(/o,|ö/gi, m => m[0] === "O" ? "Ǫ" : "ǫ");
+  }
   const q = (raw || "").trim().toLowerCase();
   const grid = document.getElementById("cleanSearchGrid");
   const st = document.getElementById("cleanSearchStatus");
