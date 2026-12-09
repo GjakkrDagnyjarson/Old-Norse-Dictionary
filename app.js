@@ -1250,6 +1250,102 @@ function analyzeGrammarClause(words) {
     }
   }
 
+  // 4B. Subject-Verb Person & Number Agreement Pass
+  const PRON_PN = {
+    'ek': ['1', 'SG'], 'þú': ['2', 'SG'], 'hann': ['3', 'SG'], 'hon': ['3', 'SG'], 'hún': ['3', 'SG'], 'þat': ['3', 'SG'],
+    'vit': ['1', 'PL'], 'vér': ['1', 'PL'], 'þit': ['2', 'PL'], 'þér': ['2', 'PL'], 'þeir': ['3', 'PL'], 'þær': ['3', 'PL'], 'þau': ['3', 'PL']
+  };
+  const parseVerbPN = (h) => {
+    const zd = (h.zorga_def || '').toUpperCase();
+    const pnMatches = [...zd.matchAll(/\b([123])(SG|PL)\b/g)];
+    const pairs = pnMatches.map(m => ({ per: m[1], num: m[2] }));
+    if (!pairs.length) {
+      const num = hitNum(h) || (/\bPL\b/.test(zd) ? 'PL' : (/\bSG\b/.test(zd) ? 'SG' : ''));
+      const perM = zd.match(/\b([123])\b/);
+      pairs.push({ per: perM ? perM[1] : '', num });
+    }
+    const isInfOnly = /\bINF\b/.test(zd) && !/\b(?:IND|SUBJ|IMP|PRES|PAST)\b/.test(zd);
+    const isPartOnly = /\b(?:PP|PART)\b/.test(zd) && !/\b[123](?:SG|PL)\b/.test(zd);
+    return { pairs, isInfOnly, isPartOnly };
+  };
+
+  for (let i = 0; i < parsed.length; i++) {
+    const vTok = parsed[i];
+    if (!vTok.hits.length) continue;
+    const verbHits = vTok.hits.filter(isVerb);
+    if (!verbHits.length || vTok.hits.some(isNominal)) continue;
+
+    let subjTok = null;
+    for (const off of [-1, -2, -3, 1, 2]) {
+      const cand = parsed[i + off];
+      if (!cand) continue;
+      if (CONJ_ADV.has(cand.clean) || PREP_GOV[cand.clean]) break;
+      if (PRON_PN[cand.clean] || cand.hits.some(h => isNominal(h) && hitCase(h) === 'NOM')) {
+        subjTok = cand;
+        break;
+      }
+    }
+    if (!subjTok) continue;
+
+    let expPer = '3', expNum = '';
+    if (PRON_PN[subjTok.clean]) {
+      [expPer, expNum] = PRON_PN[subjTok.clean];
+    } else {
+      const nomHits = subjTok.hits.filter(h => isNominal(h) && hitCase(h) === 'NOM');
+      const nums = [...new Set(nomHits.map(hitNum).filter(Boolean))];
+      if (nums.length === 1) expNum = nums[0];
+    }
+    if (!expNum) continue;
+
+    const finiteHits = verbHits.map(parseVerbPN).filter(p => !p.isPartOnly);
+    if (!finiteHits.length) continue;
+
+    const agrees = finiteHits.some(p => {
+      if (p.isInfOnly) return false;
+      return p.pairs.some(pr => (!pr.num || pr.num === expNum) && (!pr.per || pr.per === expPer));
+    });
+
+    if (agrees) {
+      vTok.notes.push({ ok: true, text: `Agrees with subject "${subjTok.raw}" (${expPer}${expNum})` });
+    } else {
+      const found = [...new Set(finiteHits.flatMap(p => p.isInfOnly ? ['INF'] : p.pairs.map(pr => `${pr.per || '?'}${pr.num || '?'}`)))].join('/');
+      vTok.notes.push({ ok: false, text: `Subject-verb mismatch: "${subjTok.raw}" (${expPer}${expNum}) vs "${vTok.raw}" (${found})` });
+    }
+  }
+
+  // 4C. Umlaut & Stem-Shift Mutation Validator (u-umlaut & i-umlaut)
+  const stripAcc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  for (let i = 0; i < parsed.length; i++) {
+    const tok = parsed[i];
+    if (!tok.hits.length) continue;
+    const top = tok.hits[0];
+    const hw = (top.headword || '').toLowerCase();
+    const form = tok.clean;
+    if (!hw || hw === form) continue;
+
+    if (/(?:um|u|unni|unum)$/.test(form) && /a[^aeiouyáéíóúýæøǫœ]*$/.test(hw)) {
+      const stemA = hw.replace(/a([^aeiouyáéíóúýæøǫœ]*)$/, 'ǫ$1');
+      if (form.includes('a') && !form.includes('ǫ') && stripAcc(form).startsWith(stripAcc(stemA.slice(0, -1)))) {
+        tok.notes.push({ ok: false, text: `Missing u-umlaut shift (a → ǫ before -u): expected "${stemA}..."` });
+      } else if (form.includes('ǫ')) {
+        tok.notes.push({ ok: true, text: `Valid u-umlaut stem shift (a → ǫ)` });
+      }
+    }
+
+    if (isVerb(top) && /(?:r|ð|t|st)$/.test(form)) {
+      const zd = (top.zorga_def || '').toUpperCase();
+      if (/\b[23]SG\b/.test(zd) && /\bPRES\b/.test(zd)) {
+        const iPairs = [['jó', 'ý'], ['jú', 'ý'], ['á', 'æ'], ['ó', 'œ'], ['ú', 'ý'], ['a', 'e'], ['o', 'ø'], ['u', 'y']];
+        for (const [unmut, mut] of iPairs) {
+          if (hw.includes(unmut) && form.includes(mut) && !form.includes(unmut)) {
+            tok.notes.push({ ok: true, text: `Valid i-umlaut stem shift (${unmut} → ${mut})` });
+            break;
+          }
+        }
+      }
+    }
+  }
+
   // 5. Finalize Validated Notes for Clean Tokens
   for (const tok of parsed) {
     if (!tok.notes.length && tok.hits.length) {
