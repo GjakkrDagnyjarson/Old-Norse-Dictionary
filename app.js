@@ -1163,7 +1163,7 @@ function analyzeGrammarClause(words) {
     const isAttestedOldNorse = (
       (typeof ON_CLOSED_CLASS !== 'undefined' && !!ON_CLOSED_CLASS[c]) ||
       (typeof ON_INDECLINABLES !== 'undefined' && !!ON_INDECLINABLES[c]) ||
-      (typeof ON_DETERMINERS !== 'undefined' && !!ON_DETERMINERS[c])
+      (typeof ON_DETERMINERS !== 'undefined' && !!ON_DETERMINERS[c]) || (!['ég','mig','þig','sig','það','að','og','hvað'].includes(c) && ((typeof fastInflected === 'function' && fastInflected(c, false).some(x => (x.form || '').toLowerCase() === c)) || (typeof fastLemmas === 'function' && fastLemmas(c, false).some(x => (x.headword || x.lemma || '').toLowerCase() === c))))
     );
     if (isClassicalStop && !isAttestedOldNorse) {
       tok.notes.push({ ok: false, text: `Modern Icelandic lenited form "${tok.raw}" — Classical Old Norse uses "${candidates.find(k => k !== c) || unlenited}".` });
