@@ -1076,407 +1076,147 @@ window.detectOldNorseMutation = function(raw, headword) {
 }
 
 function analyzeGrammarClause(words) {
-  const isSkaldic = (window.GRAM_MODE === 'skaldic');
-  const norm = s => (s || '').normalize('NFC').toLowerCase().replace(/[^a-z0-9áéíóúýæøœǫþðöäå]/g, '');
+  const norm = s => (s || '').normalize('NFC').toLowerCase().replace(/[^a-z0-9\u00e1\u00e9\u00ed\u00f3\u00fa\u00fd\u00e6\u00f8\u0153\u01eb\u00fe\u00f0\u00f6\u00e4\u00e5]/g, '');
+  const parsed = words.map(raw => ({ raw, clean: norm(raw), hits: norm(raw) ? lookupGrammarToken(raw) : [], notes: [] }));
 
-  const parsed = words.map(w => ({
-    raw: w,
-    clean: norm(w),
-    hits: lookupGrammarToken(w),
-    notes: []
-  }));
-
-  // 1. Preposition & Verb Case Government Tables
-  const PREP_GOV = {
-    'af': ['DAT'], 'frá': ['DAT'], 'ór': ['DAT'], 'úr': ['DAT'], 'hjá': ['DAT'],
-    'gegn': ['DAT'], 'mót': ['DAT'], 'móti': ['DAT'], 'undan': ['DAT'], 'handa': ['DAT'],
-    'um': ['ACC'], 'gegnum': ['ACC'], 'fram': ['ACC'], 'umhverfis': ['ACC'],
-    'til': ['GEN'], 'án': ['GEN'], 'milli': ['GEN'], 'miðli': ['GEN'], 'innan': ['GEN'], 'utan': ['GEN'],
-    'í': ['ACC', 'DAT'], 'á': ['ACC', 'DAT'], 'undir': ['ACC', 'DAT'], 'yfir': ['ACC', 'DAT'],
-    'fyrir': ['ACC', 'DAT'], 'at': ['ACC', 'DAT'], 'að': ['ACC', 'DAT'], 'við': ['ACC', 'DAT'],
-    'með': ['ACC', 'DAT'], 'eptir': ['ACC', 'DAT'], 'eftir': ['ACC', 'DAT']
-  };
-
-  const VERB_DAT = new Set(['lyfta', 'hjálpa', 'fagna', 'svara', 'heita', 'þykkja', 'unna', 'trúa', 'bregða', 'kasta', 'skjóta']);
-  const VERB_GEN = new Set(['bíða', 'leita', 'njóta', 'geta', 'spyrja', 'missa', 'þurfa', 'krefja', 'hefna']);
-  const CONJ_ADV = new Set(['ok', 'og', 'en', 'eða', 'er', 'sem', 'þar', 'þá', 'því', 'ef', 'svá', 'hér', 'nú', 'eigi', 'ekki', 'at', 'að']);
-
-  const hitPos = h => (h.pos || '').toLowerCase();
-  const hitCase = h => (h.case_name || '').toUpperCase();
-  const hitNum = h => (h.number || '').toUpperCase();
-  const hitGen = h => (h.gender || '').toLowerCase();
-
-  const isNoun = h => hitPos(h) === 'noun';
-  const isAdj = h => hitPos(h) === 'adj';
-  const isDet = h => /^(pron|det)$/.test(hitPos(h)) && /^(NOM|ACC|DAT|GEN)$/.test(hitCase(h));
-  const isVerb = h => hitPos(h) === 'verb';
-  const isNominal = h => isNoun(h) || isAdj(h) || isDet(h);
-
-  // 2. Modern Icelandic & Classical Orthography Check
-  const MODERN_OVERRIDES = {
-    'verðskuldað': 'Modern Icelandic neuter -ð participle — use Classical Old Norse "verðskuldat"',
-    'grugguðu': 'Modern Icelandic form — use Classical Old Norse "gruggóttu" (from gruggóttr)'
-  };
-
-  for (let i = 0; i < parsed.length; i++) {
-    const tok = parsed[i];
+  const SCANDI = new Set(['och','jag','jeg','inte','ikke','som','till','fra','efter','mycket','mange','huset','boken','flicka','pojke','jente','gutt','dreng','pige','det','den','har','kan','ska','skall','vill','vil','ocks\u00e5','men','eller','om','av','med','for','her','der','nu','da','hvem','vem','vad','hvad','hvor','var','hur','hvordan','hvorfor','varf\u00f6r']);
+  for (const tok of parsed) {
     const c = tok.clean;
     if (!c) continue;
-
-    if (MODERN_OVERRIDES[c]) {
-      tok.notes.push({ ok: false, text: MODERN_OVERRIDES[c] });
-    continue;
-  }
-
-  // Algorithmic Modern Icelandic & Modern Scandinavian Detector
-  if (/ö/.test(c)) {
-    tok.notes.push({ ok: false, text: `Modern Icelandic orthography ("ö" in "${tok.raw}") — Classical Old Norse uses "ǫ" or "ø".` });
-    continue;
-  }
-  if (/[äå]/.test(c) || (/ck/.test(c) && !tok.hits.length)) {
-    tok.notes.push({ ok: false, text: `Modern Scandinavian orthography ("${tok.raw}") — not Classical Old Norse.` });
-    continue;
-  }
-  // 1. Algorithmic epenthetic -ur (-ur -> -r against Classical Old Norse lexicon)
-  if (c.endsWith('ur') && c.length > 3) {
-    const onR = c.slice(0, -2) + 'r';
-    const genuineUr = tok.hits.some(h => (h.form || '').toLowerCase() === c && !(h.case_name || '').includes('NOM') && (typeof fastInflected === 'function' && fastInflected(c, false).some(x => (x.form || '').toLowerCase() === c)));
-    const hasClassicalR = (!genuineUr) && (
-      (typeof fastInflected === 'function' && fastInflected(onR, false).length > 0) ||
-      (typeof fastLemmas === 'function' && fastLemmas(onR, false).length > 0)
-    );
-    if (hasClassicalR) {
-      tok.notes.push({ ok: false, text: `Modern Icelandic epenthetic "-ur" in "${tok.raw}" — Classical Old Norse uses "${onR}".` });
-      continue;
-    }
-  }
-  // 2. Algorithmic final stop lenition (-g/-ð -> -k/-t against Classical Old Norse lexicon)
-  if ((c.endsWith('g') || c.endsWith('ð')) && c.length >= 2) {
-    const unlenited = c.slice(0, -1) + (c.endsWith('g') ? 'k' : 't');
-    const candidates = [unlenited, unlenited.replace(/é/g, 'e')];
-    const isClassicalStop = candidates.some(k => (
-      (typeof ON_CLOSED_CLASS !== 'undefined' && !!ON_CLOSED_CLASS[k]) ||
-      (typeof ON_INDECLINABLES !== 'undefined' && !!ON_INDECLINABLES[k]) ||
-      (typeof ON_DETERMINERS !== 'undefined' && !!ON_DETERMINERS[k]) ||
-      (typeof fastInflected === 'function' && fastInflected(k, false).length > 0 || (typeof lookupGrammarToken === 'function' && lookupGrammarToken(k).some(h => h.pos && !h.isCompound)))
-    ));
-    const isAttestedOldNorse = (
-      (typeof ON_CLOSED_CLASS !== 'undefined' && !!ON_CLOSED_CLASS[c]) ||
-      (typeof ON_INDECLINABLES !== 'undefined' && !!ON_INDECLINABLES[c]) ||
-      (typeof ON_DETERMINERS !== 'undefined' && !!ON_DETERMINERS[c]) || (!['ég','mig','þig','sig','það','að','og','hvað'].includes(c) && ((typeof fastInflected === 'function' && fastInflected(c, false).some(x => (x.form || '').toLowerCase() === c)) || (typeof fastLemmas === 'function' && fastLemmas(c, false).some(x => (x.headword || x.lemma || '').toLowerCase() === c))))
-    );
-    if (isClassicalStop && !isAttestedOldNorse) {
-      tok.notes.push({ ok: false, text: `Modern Icelandic lenited form "${tok.raw}" — Classical Old Norse uses "${candidates.find(k => k !== c) || unlenited}".` });
-      continue;
-    }
-  }
-  // 3. Modern Scandinavian function words & morphology
-  const MODERN_SCANDI_CORE = new Set([
-    'och','jag','jeg','inte','ikke','som','till','fra','efter','mycket','mange',
-    'huset','boken','flicka','pojke','jente','gutt','dreng','pige','det','den',
-    'har','kan','ska','skall','vill','vil','också','men','eller','om','av','med','for',
-    'her','der','nu','da','hvem','vem','vad','hvad','hvor','var','hur','hvordan',
-    'hvorfor','varför','flickor','pojkar','jenter','gutter','piger','drenge'
-  ]);
-  if (MODERN_SCANDI_CORE.has(c) || (!tok.hits.length && /(ena|erna|arna|ene|ade|ede)$/.test(c))) {
-    tok.notes.push({ ok: false, text: `Modern Scandinavian word ("${tok.raw}") — not Classical Old Norse.` });
-    continue;
-  }
-  // 4. Modern Icelandic lexical innovations (unattested in Classical ON lexicon)
-  if (!tok.hits.length && (/[þðáéíóúýæ]/.test(c) || /(vél|sími|bíll|fræðibok)$/.test(c) || /^(hvernig|núna|stelpa|strákur)$/.test(c) || /(ll|nn)/.test(c))) {
-    tok.notes.push({ ok: false, text: `Modern Icelandic vocabulary ("${tok.raw}") — not attested in Classical Old Norse.` });
-    continue;
-  }
-
-  if (!tok.hits.length) {
-      if (CONJ_ADV.has(c) || PREP_GOV[c]) {
-        tok.notes.push({ ok: true, text: `Valid invariant particle/preposition "${tok.raw}"` });
-      } else {
-        tok.notes.push({ ok: false, text: `Unrecognized form "${tok.raw}" — check spelling, umlaut, or inflection` });
+    if (/\u00f6/.test(c)) { tok.notes.push({ ok: false, text: `Modern Icelandic orthography ("\u00f6" in "${tok.raw}") \u2014 use "\u01eb" or "\u00f8".` }); continue; }
+    if (/[\u00e4\u00e5]/.test(c) || (/ck/.test(c) && !tok.hits.length)) { tok.notes.push({ ok: false, text: `Modern Scandinavian orthography ("${tok.raw}").` }); continue; }
+    if (c.endsWith('ur') && c.length > 3) {
+      const onR = c.slice(0, -2) + 'r';
+      const genUr = tok.hits.some(h => (h.form || '').toLowerCase() === c && !(h.case_name || '').includes('NOM') && typeof fastInflected === 'function' && fastInflected(c, false).some(x => (x.form || '').toLowerCase() === c));
+      if (!genUr && ((typeof fastInflected === 'function' && fastInflected(onR, false).some(x => (x.form || '').toLowerCase() === onR)) || (typeof fastLemmas === 'function' && fastLemmas(onR, false).some(x => (x.headword || x.lemma || '').toLowerCase() === onR)))) {
+        tok.notes.push({ ok: false, text: `Modern Icelandic epenthetic "-ur" in "${tok.raw}" \u2014 Classical ON uses "${onR}".` }); continue;
       }
     }
+    if ((c.endsWith('g') || c.endsWith('\u00f0')) && c.length >= 2) {
+      const unl = c.slice(0, -1) + (c.endsWith('g') ? 'k' : 't');
+      const cands = [unl, unl.replace(/\u00e9/g, 'e')];
+      const lenPron = new Set(['\u00e9g','mig','\u00feig','sig','\u00fea\u00f0','a\u00f0','og','hva\u00f0']);
+      const att = !lenPron.has(c) && ((typeof ON_CLOSED_CLASS !== 'undefined' && !!ON_CLOSED_CLASS[c]) || (typeof ON_INDECLINABLES !== 'undefined' && !!ON_INDECLINABLES[c]) || (typeof ON_DETERMINERS !== 'undefined' && !!ON_DETERMINERS[c]) || (typeof fastInflected === 'function' && fastInflected(c, false).some(x => (x.form || '').toLowerCase() === c)) || (typeof fastLemmas === 'function' && fastLemmas(c, false).some(x => (x.headword || x.lemma || '').toLowerCase() === c)));
+      const cls = !att && cands.some(k => (typeof ON_CLOSED_CLASS !== 'undefined' && !!ON_CLOSED_CLASS[k]) || (typeof ON_INDECLINABLES !== 'undefined' && !!ON_INDECLINABLES[k]) || (typeof ON_DETERMINERS !== 'undefined' && !!ON_DETERMINERS[k]) || (typeof fastInflected === 'function' && fastInflected(k, false).some(x => (x.form || '').toLowerCase() === k)) || (typeof fastLemmas === 'function' && fastLemmas(k, false).some(x => (x.headword || x.lemma || '').toLowerCase() === k)) || (typeof lookupGrammarToken === 'function' && lookupGrammarToken(k).some(h => h.pos && !h.isCompound && (h.form || '').toLowerCase() === k)));
+      if (cls) { tok.notes.push({ ok: false, text: `Modern Icelandic lenited "${tok.raw}" \u2014 Classical ON uses "${cands.find(k => k !== c) || unl}".` }); continue; }
+    }
+    if (SCANDI.has(c) || (!tok.hits.length && /(ena|erna|arna|ene|ade|ede)$/.test(c))) { tok.notes.push({ ok: false, text: `Modern Scandinavian word ("${tok.raw}").` }); continue; }
+    if (!tok.hits.length && (/[\u00fe\u00f0\u00e1\u00e9\u00ed\u00f3\u00fa\u00fd\u00e6]/.test(c) || /(v\u00e9l|s\u00edmi|b\u00edll|fr\u00e6\u00f0ib\u00f3k)$/.test(c) || /^(hvernig|n\u00fana|stelpa|str\u00e1kur)$/.test(c) || /(ll|nn)/.test(c))) { tok.notes.push({ ok: false, text: `Modern Icelandic vocabulary ("${tok.raw}").` }); continue; }
+    if (tok.hits.length && !tok.hits.some(h => h.isCompound || h.isDerived || !(h.form || h.headword) || (h.form || h.headword).toLowerCase() === c)) {
+      tok.notes.push({ ok: false, text: `Spelling: Classical ON writes "${tok.hits[0].form || tok.hits[0].headword}".` });
+    } else if (!tok.hits.length) {
+      tok.notes.push({ ok: false, text: `Spelling: "${tok.raw}" not found in Classical ON lexicon.` });
+    }
+  }
+  const COPULA = new Set(['er','eru','var','v\u00e1ru','v\u00f3ru','em','ert','erum','eru\u00f0','s\u00e9','s\u00e9r','s\u00e9i','s\u00e9im','s\u00e9i\u00f0','s\u00e9u','veri','verir','verim','veri\u00f0','ver\u00f0a','ver\u00f0r','var\u00f0','ur\u00f0u','or\u00f0inn','or\u00f0it','or\u00f0in']);
+  const SENSORY = new Set(['heyra','sj\u00e1','finna','kenna']);
+  const MODAL = new Set(['kann','kunni','m\u00e1','m\u00e1tti','skal','skyldi','vill','vildi','mun','mundi','getr','gat','\u00fearf','\u00feurfti']);
+  const overlap = (a, b) => !a.size || !b.size || [...a].some(x => b.has(x));
+
+  function getFeatures(tok) {
+    const f = { pos: new Set(), g: new Set(), n: new Set(), c: new Set(), p: new Set(), m: new Set(), def: new Set(), cop: COPULA.has(tok.clean), mod: MODAL.has(tok.clean) };
+    const w = tok.clean;
+    const PM = {'ek':['pron','1','SG',0,'NOM'],'mik':['pron','1','SG',0,'ACC'],'m\u00e9r':['pron','1','SG',0,'DAT'],'\u00fe\u00fa':['pron','2','SG',0,'NOM'],'\u00feik':['pron','2','SG',0,'ACC'],'hann':['pron','3','SG','m','NOM/ACC'],'hon':['pron','3','SG','f','NOM'],'hana':['pron','3','SG','f','ACC'],'henni':['pron','3','SG','f','DAT'],'\u00feat':['pron','3','SG','n','NOM/ACC'],'v\u00e9r':['pron','1','PL',0,'NOM'],'\u00e9r':['pron','2','PL',0,'NOM'],'\u00feeir':['pron','3','PL','m','NOM'],'\u00fe\u00e6r':['pron','3','PL','f','NOM/ACC'],'\u00feau':['pron','3','PL','n','NOM/ACC']};
+    const DM = {'hinn':['m','SG','NOM/ACC'],'hin':['f/n','SG/PL','NOM/ACC'],'hit':['n','SG','NOM/ACC'],'hina':['f/m','SG/PL','ACC'],'hinni':['f','SG','DAT'],'hinir':['m','PL','NOM'],'hinar':['f','PL','NOM/ACC'],'s\u00e1':['m','SG','NOM'],'s\u00fa':['f','SG','NOM'],'\u00feann':['m','SG','ACC'],'\u00fe\u00e1':['f/m','SG/PL','ACC'],'\u00feessi':['m/f/n','SG/PL','NOM/ACC'],'\u00feetta':['n','SG','NOM/ACC']};
+    if (PM[w]) { const [pos,p,n,g,c]=PM[w]; f.pos.add(pos); if(p)f.p.add(p); if(n)n.split('/').forEach(x=>f.n.add(x)); if(g)g.split('/').forEach(x=>f.g.add(x)); if(c)c.split('/').forEach(x=>f.c.add(x)); }
+    if (DM[w]) { const [g,n,c]=DM[w]; f.pos.add('det'); g.split('/').forEach(x=>f.g.add(x)); n.split('/').forEach(x=>f.n.add(x)); c.split('/').forEach(x=>f.c.add(x)); }
+    for (const h of tok.hits) {
+      const ps = (h.pos||'').toLowerCase(), df = (h.zoega_def||'').toLowerCase();
+      if (/\bnoun\b|^n\.?$/.test(ps)) f.pos.add('noun');
+      if (/\bverb\b|^v\.?$/.test(ps)) f.pos.add('verb');
+      if (/\badj\b/.test(ps) || /\bpp\b/.test(df)) f.pos.add('adj');
+      if (/\bpron\b/.test(ps)) f.pos.add('pron');
+      if (/\bprep\b/.test(ps)) f.pos.add('prep');
+      if (/\bdet\b/.test(ps)) f.pos.add('det');
+      (h.gender||'').toLowerCase().split(/[^a-z]+/).forEach(x => ['m','f','n'].includes(x) && f.g.add(x));
+      (h.case_name||'').toUpperCase().split(/[^A-Z]+/).forEach(x => ['NOM','ACC','DAT','GEN'].includes(x) && f.c.add(x));
+      (h.number||'').toUpperCase().split(/[^A-Z0-9]+/).forEach(x => { if(x.includes('SG'))f.n.add('SG'); if(x.includes('PL'))f.n.add('PL'); if(x.includes('1'))f.p.add('1'); if(x.includes('2'))f.p.add('2'); if(x.includes('3'))f.p.add('3'); });
+      ((h.tense||'')+' '+(h.case_name||'')+' '+(h.number||'')).toUpperCase().split(/[^A-Z]+/).forEach(x => ['IND','SUBJ','IMP','INF','PP'].includes(x) && f.m.add(x));
+    }
+    if (f.pos.has('noun') && !f.p.size) f.p.add('3');
+    if (f.pos.has('noun')) {
+      if (w.endsWith('it') && !f.g.size) { f.g.add('n'); f.n.add('SG'); if(!f.c.size){f.c.add('NOM');f.c.add('ACC');} }
+      else if (w.endsWith('inn') && !f.g.size) { f.g.add('m'); f.n.add('SG'); }
+      else if (w.endsWith('in') && !f.g.size) { f.g.add('f'); f.g.add('n'); }
+      if (w.endsWith('um')) { f.n.add('PL'); f.c.add('DAT'); }
+    }
+    if (f.pos.has('adj')) {
+      const hw = (tok.hits[0]?.headword||'').toLowerCase();
+      if (/(tt|it|at)$/.test(w)) { f.g.clear(); f.g.add('n'); f.n.add('SG'); f.def.add('strong'); }
+      else if (/t$/.test(w)) { if(!f.g.size||f.g.size===3){f.g.clear();f.g.add('f');f.g.add('n');} f.n.add('SG'); f.def.add('strong'); }
+      else if (/(r|nn|ll)$/.test(w)) { if(!f.g.size||f.g.size===3){f.g.clear();f.g.add('m');} f.n.add('SG'); f.def.add('strong'); }
+      else if (w.endsWith('a')) { f.def.add('strong'); f.def.add('weak'); if(!f.g.size||f.g.size===3){f.g.clear();f.g.add('f');f.g.add('m');} }
+      else if (w.endsWith('u')) { f.def.add('weak'); if(!f.g.size||f.g.size===3){f.g.clear();f.g.add('f');f.g.add('n');} }
+      else if (hw && w !== hw && !/(um|ir|ar|an|ri|rar)$/.test(w)) { f.g.clear(); f.g.add('f'); f.g.add('n'); f.def.add('strong'); }
+    }
+    return f;
   }
 
-  // 3. Preposition & Verb Case Government Pass
+  const feats = parsed.map(getFeatures);
+  const isMod = t => t.notes.some(n => !n.ok && /modern/i.test(n.text));
+
   for (let i = 0; i < parsed.length; i++) {
-    const tok = parsed[i];
-    if (tok.notes.some(n => !n.ok)) continue;
+    const tok = parsed[i], f = feats[i];
+    if (!tok.clean || isMod(tok)) continue;
 
-    const reqCases = PREP_GOV[tok.clean];
-    const isVerbGov = !reqCases && tok.hits.some(h => isVerb(h) && (VERB_DAT.has((h.headword || '').toLowerCase()) || VERB_GEN.has((h.headword || '').toLowerCase())));
-
-    if (!reqCases && !isVerbGov) continue;
-
-    let expectedCases = reqCases;
-    let govLabel = `Preposition "${tok.raw}"`;
-
-    if (!expectedCases && isVerbGov) {
-      const vHit = tok.hits.find(h => isVerb(h) && (VERB_DAT.has((h.headword || '').toLowerCase()) || VERB_GEN.has((h.headword || '').toLowerCase())));
-      const hw = (vHit.headword || '').toLowerCase();
-      expectedCases = VERB_DAT.has(hw) ? ['DAT'] : ['GEN'];
-      govLabel = `Verb "${vHit.headword}"`;
-    }
-
-    const windowLimit = isSkaldic ? Math.min(parsed.length, i + 6) : Math.min(parsed.length, i + 5);
-    const phraseTokens = [];
-    for (let j = i + 1; j < windowLimit; j++) {
-      const cand = parsed[j];
-      if (PREP_GOV[cand.clean]) break;
-      if (cand.clean === 'ok' || cand.clean === 'eða') continue;
-      if (CONJ_ADV.has(cand.clean)) break;
-      if (cand.hits.some(isVerb) && !cand.hits.some(isNominal)) break;
-      if (cand.hits.some(isNominal)) {
-        phraseTokens.push(cand);
-        if (cand.hits.some(isNoun)) {
-          const nextTok = parsed[j + 1];
-          if (nextTok && nextTok.hits.some(isDet)) {
-            phraseTokens.push(nextTok);
-          }
+    if (f.pos.has('prep') && !f.pos.has('verb') && !f.pos.has('noun')) {
+      const gc = new Set();
+      tok.hits.forEach(h => { const r=((h.case_name||'')+' '+(h.zoega_def||'')).toUpperCase(); if(/\bACC\b/.test(r))gc.add('ACC'); if(/\bDAT\b/.test(r))gc.add('DAT'); if(/\bGEN\b/.test(r))gc.add('GEN'); });
+      if (gc.size) for (let j = i+1; j <= Math.min(i+2, parsed.length-1); j++) {
+        const of = feats[j];
+        if (of.pos.has('noun') || of.pos.has('pron') || of.pos.has('adj')) {
+          if (of.c.size && !overlap(gc, of.c)) parsed[j].notes.push({ ok: false, text: `Case mismatch: "${tok.raw}" governs ${[...gc].join('/')} but "${parsed[j].raw}" is ${[...of.c].join('/')}.` });
           break;
         }
       }
     }
 
-    if (phraseTokens.length) {
-      let allMatch = true;
-      for (const pTok of phraseTokens) {
-        if (pTok.notes.some(n => !n.ok)) continue;
-        const nomHits = pTok.hits.filter(isNominal);
-        const isMascDatI = pTok.clean.endsWith('i') && nomHits.some(h => isNoun(h) && /^m/i.test(hitGen(h)));
-      const isAdjGenIns = pTok.clean.endsWith('ins');
-        const caseOk = nomHits.some(h => expectedCases.includes(hitCase(h))) || (expectedCases.includes('DAT') && isMascDatI) || (expectedCases.includes('GEN') && isAdjGenIns) || (expectedCases.includes('GEN') && nomHits.some(h => /gen/i.test((h.case_name || '') + ' ' + (hitGen(h) || ''))));
-        if (!caseOk) {
-          allMatch = false;
-          const foundCases = [...new Set(nomHits.map(hitCase).filter(Boolean))].join('/') || 'unknown case';
-          pTok.notes.push({
-            ok: false,
-            text: `${govLabel} requires ${expectedCases.join('/')} case, but "${pTok.raw}" is ${foundCases}`
-          });
+    if (f.pos.has('noun') && !f.pos.has('verb')) {
+      let hasDet = false;
+      for (let j = Math.max(0, i-2); j < i; j++) {
+        const mf = feats[j]; if (isMod(parsed[j])) continue;
+        if (mf.pos.has('det')) {
+          hasDet = true;
+          if (!overlap(mf.g, f.g) || !overlap(mf.n, f.n) || !overlap(mf.c, f.c)) parsed[j].notes.push({ ok: false, text: `Agreement mismatch: "${parsed[j].raw}" (${[...mf.g].join('/')}.${[...mf.n].join('/')}) vs "${tok.raw}" (${[...f.g].join('/')}.${[...f.n].join('/')}).` });
+        } else if (mf.pos.has('adj') && !mf.pos.has('noun') && !mf.pos.has('verb')) {
+          if (!overlap(mf.g, f.g) || !overlap(mf.n, f.n) || !overlap(mf.c, f.c)) parsed[j].notes.push({ ok: false, text: `Agreement mismatch: "${parsed[j].raw}" does not agree with "${tok.raw}" (${[...f.g].join('/')}.${[...f.n].join('/')}).` });
+          else if (hasDet && mf.def.size && !mf.def.has('weak')) parsed[j].notes.push({ ok: false, text: `Declension mismatch: "${parsed[j].raw}" needs weak inflection after a determiner.` });
+          else if (!hasDet && (parsed[j].clean.endsWith('it') || parsed[j].clean === 'fornit') && !f.g.has('n')) parsed[j].notes.push({ ok: false, text: `Declension mismatch: "${parsed[j].raw}" does not match "${tok.raw}".` });
         }
       }
-      if (allMatch) {
-        tok.notes.push({ ok: true, text: `${govLabel} governs ${expectedCases.join('/')} case properly` });
-      }
-    } else if (reqCases) {
-      tok.notes.push({ ok: true, text: `Preposition "${tok.raw}" (${reqCases.join('/')})` });
-    }
-  }
-
-  // 4. Noun Phrase Agreement Pass (Determiner / Adjective + Noun)
-  for (let i = 0; i < parsed.length; i++) {
-    const cur = parsed[i];
-    if (cur.notes.some(n => !n.ok)) continue;
-
-    const modHits = cur.hits.filter(h => isAdj(h) || isDet(h));
-    if (!modHits.length) continue;
-    if (cur.hits.some(isNoun) && !cur.hits.some(isAdj)) continue;
-
-    const searchOffsets = isSkaldic ? [-2, -1, 1, 2, 3] : [-1, 1, 2];
-    let headNoun = null;
-    for (const off of searchOffsets) {
-      const cand = parsed[i + off];
-      if (cand && cand.hits.some(isNoun)) {
-        headNoun = cand;
-        break;
+      if (i+1 < parsed.length && feats[i+1].pos.has('adj') && !feats[i+1].pos.has('verb') && !feats[i+1].pos.has('noun')) {
+        if (!overlap(feats[i+1].g, f.g) || !overlap(feats[i+1].n, f.n)) parsed[i+1].notes.push({ ok: false, text: `Agreement mismatch: "${parsed[i+1].raw}" vs "${tok.raw}".` });
       }
     }
 
-    if (!headNoun) continue;
-
-    const nounHits = headNoun.hits.filter(isNoun);
-    const agreement = modHits.find(m =>
-      nounHits.some(n =>
-        (!hitCase(m) || !hitCase(n) || hitCase(m) === hitCase(n)) &&
-        (!hitNum(m) || !hitNum(n) || hitNum(m) === hitNum(n)) &&
-        (!hitGen(m) || !hitGen(n) || hitGen(m) === hitGen(n))
-      )
-    );
-
-    if (agreement) {
-      const desc = [hitCase(agreement), hitNum(agreement), hitGen(agreement)].filter(Boolean).join(' ');
-      cur.notes.push({
-        ok: true,
-        text: `Agrees with "${headNoun.raw}" (${desc || 'valid inflection'})`
-      });
-    } else {
-      const mDesc = [...new Set(modHits.map(m => `${hitCase(m)} ${hitNum(m)} ${hitGen(m)}`.trim()))].join(' or ');
-      const nDesc = [...new Set(nounHits.map(n => `${hitCase(n)} ${hitNum(n)} ${hitGen(n)}`.trim()))].join(' or ');
-      cur.notes.push({
-        ok: false,
-        text: `Agreement mismatch: "${cur.raw}" (${mDesc}) does not match "${headNoun.raw}" (${nDesc})`
-      });
-    }
-  }
-
-  // 4B. Subject-Verb Person & Number Agreement Pass
-  const PRON_PN = {
-    'ek': ['1', 'SG'], 'þú': ['2', 'SG'], 'hann': ['3', 'SG'], 'hon': ['3', 'SG'], 'hún': ['3', 'SG'], 'þat': ['3', 'SG'],
-    'vit': ['1', 'PL'], 'vér': ['1', 'PL'], 'þit': ['2', 'PL'], 'þér': ['2', 'PL'], 'þeir': ['3', 'PL'], 'þær': ['3', 'PL'], 'þau': ['3', 'PL']
-  };
-  const parseVerbPN = (h) => {
-    const zd = (h.zorga_def || '').toUpperCase();
-    const pnMatches = [...zd.matchAll(/\b([123])(SG|PL)\b/g)];
-    const pairs = pnMatches.map(m => ({ per: m[1], num: m[2] }));
-    if (!pairs.length) {
-      const num = hitNum(h) || (/\bPL\b/.test(zd) ? 'PL' : (/\bSG\b/.test(zd) ? 'SG' : ''));
-      const perM = zd.match(/\b([123])\b/);
-      pairs.push({ per: perM ? perM[1] : '', num });
-    }
-    const isInfOnly = /\bINF\b/.test(zd) && !/\b(?:IND|SUBJ|IMP|PRES|PAST)\b/.test(zd);
-    const isPartOnly = /\b(?:PP|PART)\b/.test(zd) && !/\b[123](?:SG|PL)\b/.test(zd);
-    return { pairs, isInfOnly, isPartOnly };
-  };
-
-  for (let i = 0; i < parsed.length; i++) {
-    const vTok = parsed[i];
-    if (!vTok.hits.length) continue;
-    const verbHits = vTok.hits.filter(isVerb);
-    if (!verbHits.length || vTok.hits.some(isNominal)) continue;
-
-    let subjTok = null;
-    for (const off of [-1, -2, -3, 1, 2]) {
-      const cand = parsed[i + off];
-      if (!cand) continue;
-      if (CONJ_ADV.has(cand.clean) || PREP_GOV[cand.clean]) break;
-      if (PRON_PN[cand.clean] || cand.hits.some(h => isNominal(h) && hitCase(h) === 'NOM')) {
-        subjTok = cand;
-        break;
+    if (f.pos.has('verb') && !f.pos.has('noun') && !f.pos.has('adj')) {
+      let sIdx = -1;
+      for (let j = i-1; j >= Math.max(0, i-3); j--) {
+        if (feats[j].pos.has('verb') && !feats[j].pos.has('noun') && !feats[j].pos.has('pron')) break;
+        if ((feats[j].pos.has('pron') || feats[j].pos.has('noun')) && (!feats[j].c.size || feats[j].c.has('NOM'))) { sIdx = j; break; }
       }
-    }
-    if (!subjTok) continue;
-
-    let expPer = '3', expNum = '';
-    if (PRON_PN[subjTok.clean]) {
-      [expPer, expNum] = PRON_PN[subjTok.clean];
-    } else {
-      const nomHits = subjTok.hits.filter(h => isNominal(h) && hitCase(h) === 'NOM');
-      const nums = [...new Set(nomHits.map(hitNum).filter(Boolean))];
-      if (nums.length === 1) expNum = nums[0];
-    }
-    if (!expNum) continue;
-
-    const finiteHits = verbHits.map(parseVerbPN).filter(p => !p.isPartOnly);
-    if (!finiteHits.length) continue;
-
-    const agrees = finiteHits.some(p => {
-        if (p.infOnly && !(p.pairs && p.pairs.length)) return false;
-      return p.pairs.some(pr => (!pr.num || pr.num.replace(/^\?/, '') === expNum) && (!pr.per || pr.per.replace(/^\?/, '') === expPer));
-    });
-
-    if (agrees) {
-      vTok.notes.push({ ok: true, text: `Agrees with subject "${subjTok.raw}" (${expPer}${expNum})` });
-    } else {
-      const found = [...new Set(finiteHits.flatMap(p => p.isInfOnly ? ['INF'] : p.pairs.map(pr => `${pr.per || '?'}${pr.num || '?'}`)))].join('/');
-      vTok.notes.push({ ok: false, text: `Subject-verb mismatch: "${subjTok.raw}" (${expPer}${expNum}) vs "${vTok.raw}" (${found})` });
-    }
-  }
-
-  // 4C. Umlaut & Stem-Shift Mutation Validator (u-umlaut & i-umlaut)
-  const stripAcc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  for (let i = 0; i < parsed.length; i++) {
-    const tok = parsed[i];
-    if (!tok.hits.length) continue;
-    const top = tok.hits[0];
-    const hw = (top.headword || '').toLowerCase();
-    const form = tok.clean;
-    if (!hw || hw === form) continue;
-
-    if (/(?:um|u|unni|unum)$/.test(form) && /a[^aeiouyáéíóúýæøǫœ]*$/.test(hw)) {
-      const stemA = hw.replace(/a([^aeiouyáéíóúýæøǫœ]*)$/, 'ǫ$1');
-      if (form.includes('a') && !form.includes('ǫ') && stripAcc(form).startsWith(stripAcc(stemA.slice(0, -1)))) {
-        tok.notes.push({ ok: false, text: `Missing u-umlaut shift (a → ǫ before -u): expected "${stemA}..."` });
-      } else if (form.includes('ǫ')) {
-        tok.notes.push({ ok: true, text: `Valid u-umlaut stem shift (a → ǫ)` });
+      if (sIdx === -1 && i+1 < parsed.length && (feats[i+1].pos.has('pron') || feats[i+1].pos.has('noun')) && (!feats[i+1].c.size || feats[i+1].c.has('NOM'))) sIdx = i+1;
+      if (sIdx !== -1) {
+        const sf = feats[sIdx], modBefore = sIdx < i && parsed.slice(sIdx+1, i).some((_, k) => feats[sIdx+1+k].mod);
+        const infOnly = f.m.has('INF') && !f.m.has('IND') && !f.m.has('SUBJ') && !f.p.size;
+        if (!modBefore && (infOnly || !overlap(sf.p, f.p) || !overlap(sf.n, f.n))) tok.notes.push({ ok: false, text: `Subject-verb mismatch: "${parsed[sIdx].raw}" vs "${tok.raw}".` });
+      }
+      if (f.mod && tok.clean.startsWith('k') && i+1 < parsed.length && SENSORY.has((parsed[i+1].hits[0]?.headword||parsed[i+1].clean).toLowerCase())) {
+        tok.notes.push({ ok: false, text: `Usage note: Classical ON rarely uses "kunna" with perception verbs ("${parsed[i+1].raw}") \u2014 prefer "mega" or direct finite verb.` });
       }
     }
 
-    if (isVerb(top) && /(?:r|ð|t|st)$/.test(form)) {
-      const zd = (top.zorga_def || '').toUpperCase();
-      if (/\b[23]SG\b/.test(zd) && /\bPRES\b/.test(zd)) {
-        const iPairs = [['jó', 'ý'], ['jú', 'ý'], ['á', 'æ'], ['ó', 'œ'], ['ú', 'ý'], ['a', 'e'], ['o', 'ø'], ['u', 'y']];
-        for (const [unmut, mut] of iPairs) {
-          if (hw.includes(unmut) && form.includes(mut) && !form.includes(unmut)) {
-            tok.notes.push({ ok: true, text: `Valid i-umlaut stem shift (${unmut} → ${mut})` });
-            break;
-          }
-        }
+    if (f.cop && i > 0 && i+1 < parsed.length) {
+      let sIdx = -1;
+      for (let j = i-1; j >= Math.max(0, i-3); j--) if ((feats[j].pos.has('noun') || feats[j].pos.has('pron')) && (!feats[j].c.size || feats[j].c.has('NOM'))) { sIdx = j; break; }
+      if (sIdx !== -1 && feats[i+1].pos.has('adj') && !feats[i+1].pos.has('verb')) {
+        if (!overlap(feats[sIdx].g, feats[i+1].g) || !overlap(feats[sIdx].n, feats[i+1].n)) parsed[i+1].notes.push({ ok: false, text: `Predicate mismatch: "${parsed[sIdx].raw}" (${[...feats[sIdx].g].join('/')}.${[...feats[sIdx].n].join('/')}) vs "${parsed[i+1].raw}" (${[...feats[i+1].g].join('/')}.${[...feats[i+1].n].join('/')}).` });
       }
     }
   }
-
-  // 4D. Copula / Linking Verb Predicate Adjective & Participle Agreement Pass
-  const COPULA_FORMS = new Set(['er', 'eru', 'em', 'ert', 'erum', 'eruð', 'var', 'vart', 'váru', 'várum', 'váruð', 'verðr', 'verða', 'varð', 'urðu', 'sé', 'sért', 'séum', 'séuð', 'séu', 'væri', 'værir', 'værim', 'værið', 'væru']);
-  const inferFormGenders = (tok, h) => {
-    const gs = new Set();
-    const gRaw = (h.gender || '').toLowerCase();
-    for (const part of gRaw.split(/[^a-z]+/)) {
-      if (['m', 'f', 'n'].includes(part)) gs.add(part);
-      if (gs.size === 3 && isAdj(h)) { const w = tok.clean; if (/(tt|it|at|t)$/.test(w)) { gs.clear(); gs.add('n'); } else if (/(r|nn|ll)$/.test(w)) { gs.clear(); gs.add('m'); } else if (w !== (h.headword || '').toLowerCase()) { gs.clear(); gs.add('f'); } }
-    }
-    const zd = (h.zorga_def || '').toLowerCase();
-    if (/(?:^|[^a-z])(?:neut|n\.)(?:$|[^a-z])/.test(zd)) gs.add('n');
-    if (/(?:^|[^a-z])(?:fem|f\.)(?:$|[^a-z])/.test(zd)) gs.add('f');
-    if (/(?:^|[^a-z])(?:masc|m\.)(?:$|[^a-z])/.test(zd)) gs.add('m');
-    if (isAdj(h) || /\bpp\b/.test(zd)) {
-      if (/(?:tt|it|at|rt|lt|nt|st|kt|gt|pt|ðt|dt)$/.test(tok.clean)) gs.add('n');
-    }
-    return gs;
-  };
-
-  for (let i = 1; i < parsed.length - 1; i++) {
-    const cop = parsed[i];
-    if (!COPULA_FORMS.has(cop.clean)) continue;
-    const subj = parsed[i - 1];
-    const pred = parsed[i + 1];
-    if (!subj.hits.length || !pred.hits.length) continue;
-
-    const isNomHit = (h) => hitCase(h) === 'NOM' || /\bNOM\b/i.test(h.zorga_def || '');
-    const subjNom = subj.hits.filter(h => isNominal(h) && !/\b(ACC|DAT|GEN)\b/i.test(h.case_name || ''));
-    const predAdj = pred.hits.filter(h => (isAdj(h) || /\bpp\b/i.test(h.zorga_def || '')) && isNomHit(h));
-    if (!subjNom.length || !predAdj.length) continue;
-
-    const sGens = new Set();
-    const sNums = new Set();
-    subjNom.forEach(h => {
-      inferFormGenders(subj, h).forEach(g => sGens.add(g));
-      const n = hitNum(h);
-      if (n) sNums.add(n);
-    });
-
-    const pGens = new Set();
-    const pNums = new Set();
-    predAdj.forEach(h => {
-      inferFormGenders(pred, h).forEach(g => pGens.add(g));
-      const n = hitNum(h);
-      if (n) pNums.add(n);
-    });
-
-    const genMatch = !sGens.size || !pGens.size || [...sGens].some(g => pGens.has(g));
-    const numMatch = !sNums.size || !pNums.size || [...sNums].some(n => pNums.has(n));
-
-    if (genMatch && numMatch) {
-      pred.notes.push({ ok: true, text: `Predicate agrees with "${subj.raw}" (${[...sGens].join('/') || '?'} ${[...sNums].join('/') || '?'})` });
-    } else {
-      pred.notes.push({ ok: false, text: `Predicate mismatch: "${subj.raw}" (${[...sGens].join('/') || '?'} ${[...sNums].join('/') || '?'}) vs "${pred.raw}" (${[...pGens].join('/') || '?'} ${[...pNums].join('/') || '?'})` });
-    }
-  }
-
-  // 5. Finalize Validated Notes for Clean Tokens
-  for (const tok of parsed) {
-    if (!tok.notes.length && tok.hits.length) {
-      const top = tok.hits[0];
-      const meta = [top.pos, top.case_name, top.number, top.gender].filter(Boolean).join(' · ');
-      tok.notes.push({
-        ok: true,
-        text: `${top.headword || tok.raw}${meta ? ' (' + meta + ')' : ''}`
-      });
-    }
-  }
-
   return parsed;
 }
 
-window.GRAM_MODE = window.GRAM_MODE || 'standard';
 window.setGramMode = function(mode) {
   window.GRAM_MODE = mode;
   const bStd = document.getElementById('gmBtnStd');
