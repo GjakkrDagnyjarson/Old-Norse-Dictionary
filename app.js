@@ -1632,7 +1632,7 @@ function openGrammarTool() {
         </div>
         
       </div>
-      <div class="gram-legend" style="margin-bottom:4px;"><span><i class="gram-dot" style="background:#4ade80"></i>Correct</span><span><i class="gram-dot" style="background:#facc15"></i>Spelling</span><span><i class="gram-dot" style="background:#ff3b30"></i>Modern</span><span><i class="gram-dot" style="background:#38bdf8"></i>Compound</span></div>
+      <div class="gram-legend" style="margin-bottom:4px;"><span><i class="gram-dot" style="background:#4ade80"></i>Correct</span><span><i class="gram-dot" style="background:#facc15"></i>Spelling</span><span><i class="gram-dot" style="background:#ff3b30"></i>Modern</span><span><i class="gram-dot" style="background:#38bdf8"></i>Compound</span><span><span class="gram-dot" style="background:#ff85c0"></span>Mismatch</span></div>
       <textarea id="gramInput" class="gram-area" placeholder="Enter Old Norse text (e.g. Þat mælti mín móðir)..." style="width:100%;min-height:84px;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #7a562e;background:#140b05;color:#f3dcb8;font-size:15px;">${esc(LAST_GRAMMAR_TEXT)}</textarea>
       <div style="display:flex;gap:8px;">
         <button class="gram-run" onclick="runGrammarAnalysis()" style="flex:1;">Analyze</button>
