@@ -1128,52 +1128,67 @@ function analyzeGrammarClause(words) {
     continue;
   }
 
-  const EXTRA_MODERN = {
-    'ég': 'Modern Icelandic pronoun — use Classical Old Norse "ek".',
-    'það': 'Modern Icelandic pronoun — use Classical Old Norse "þat".',
-    'að': 'Modern Icelandic particle — use Classical Old Norse "at".',
-    'og': 'Modern Icelandic conjunction — use Classical Old Norse "ok".',
-    'hvað': 'Modern Icelandic pronoun — use Classical Old Norse "hvat".',
-    'bíll': 'Modern Icelandic loanword ("car") — not attested in Classical Old Norse.',
-    'sími': 'Modern Icelandic coinage ("telephone") — not Classical Old Norse.',
-    'tölva': 'Modern Icelandic coinage ("computer") — not attested in Classical Old Norse.',
-    'flugvél': 'Modern Icelandic coinage ("airplane") — not attested in Classical Old Norse.',
-    'stelpa': 'Modern Icelandic vocabulary ("girl") — use Classical Old Norse "mær" or "mey".',
-    'strákur': 'Modern Icelandic vocabulary ("boy") — use Classical Old Norse "sveinn" or "drengr".'
-  };
-  const MODERN_SCANDI = new Set([
-    'och', 'jag', 'jeg', 'inte', 'ikke', 'är', 'som', 'till', 'från', 'fra',
-    'efter', 'mycket', 'mange', 'huset', 'boken', 'flicka', 'pojke', 'jente',
-    'gutt', 'dreng', 'pige'
-  ]);
-
-  if (c.endsWith('ur') && tok.hits.length && !tok.hits.some(h => (h.form || '').toLowerCase() === c)) {
-    tok.notes.push({ ok: false, text: `Modern Icelandic epenthetic "-ur" in "${tok.raw}" — Classical Old Norse uses "-r".` });
-    continue;
-  }
-
-  if(['mig','þig','sig','hvernig','núna','maður','hestur'].includes(c)){tok.notes.push({ok:false,text:'Modern Icelandic form'});continue;}
+  // Algorithmic Modern Icelandic & Modern Scandinavian Detector
   if (/ö/.test(c)) {
-    tok.notes.push({ ok: false, text: `Modern Icelandic orthography ("ö" in "${tok.raw}") — use Classical Old Norse "ǫ" (or "ø").` });
+    tok.notes.push({ ok: false, text: `Modern Icelandic orthography ("ö" in "${tok.raw}") — Classical Old Norse uses "ǫ" or "ø".` });
     continue;
   }
-  if (EXTRA_MODERN[c]) {
-    tok.notes.push({ ok: false, text: EXTRA_MODERN[c] });
+  if (/[äå]/.test(c) || (/ck/.test(c) && !tok.hits.length)) {
+    tok.notes.push({ ok: false, text: `Modern Scandinavian orthography ("${tok.raw}") — not Classical Old Norse.` });
     continue;
   }
-  if (MODERN_SCANDI.has(c)) {
+  // 1. Algorithmic epenthetic -ur (-ur -> -r against Classical Old Norse lexicon)
+  if (c.endsWith('ur') && c.length > 3) {
+    const onR = c.slice(0, -2) + 'r';
+    const genuineUr = tok.hits.some(h => (h.form || '').toLowerCase() === c && !(h.case_name || '').includes('NOM') && (typeof fastInflected === 'function' && fastInflected(c, false).some(x => (x.form || '').toLowerCase() === c)));
+    const hasClassicalR = (!genuineUr) && (
+      (typeof fastInflected === 'function' && fastInflected(onR, false).length > 0) ||
+      (typeof fastLemmas === 'function' && fastLemmas(onR, false).length > 0)
+    );
+    if (hasClassicalR) {
+      tok.notes.push({ ok: false, text: `Modern Icelandic epenthetic "-ur" in "${tok.raw}" — Classical Old Norse uses "${onR}".` });
+      continue;
+    }
+  }
+  // 2. Algorithmic final stop lenition (-g/-ð -> -k/-t against Classical Old Norse lexicon)
+  if ((c.endsWith('g') || c.endsWith('ð')) && c.length >= 2) {
+    const unlenited = c.slice(0, -1) + (c.endsWith('g') ? 'k' : 't');
+    const candidates = [unlenited, unlenited.replace(/é/g, 'e')];
+    const isClassicalStop = candidates.some(k => (
+      (typeof ON_CLOSED_CLASS !== 'undefined' && !!ON_CLOSED_CLASS[k]) ||
+      (typeof ON_INDECLINABLES !== 'undefined' && !!ON_INDECLINABLES[k]) ||
+      (typeof ON_DETERMINERS !== 'undefined' && !!ON_DETERMINERS[k]) ||
+      (typeof fastInflected === 'function' && fastInflected(k, false).length > 0)
+    ));
+    const isAttestedOldNorse = (
+      (typeof ON_CLOSED_CLASS !== 'undefined' && !!ON_CLOSED_CLASS[c]) ||
+      (typeof ON_INDECLINABLES !== 'undefined' && !!ON_INDECLINABLES[c]) ||
+      (typeof ON_DETERMINERS !== 'undefined' && !!ON_DETERMINERS[c])
+    );
+    if (isClassicalStop && !isAttestedOldNorse) {
+      tok.notes.push({ ok: false, text: `Modern Icelandic lenited form "${tok.raw}" — Classical Old Norse uses "${candidates.find(k => k !== c) || unlenited}".` });
+      continue;
+    }
+  }
+  // 3. Modern Scandinavian function words & morphology
+  const MODERN_SCANDI_CORE = new Set([
+    'och','jag','jeg','inte','ikke','som','till','fra','efter','mycket','mange',
+    'huset','boken','flicka','pojke','jente','gutt','dreng','pige','det','den',
+    'har','kan','ska','skall','vill','vil','också','men','eller','om','av','med','for',
+    'her','der','nu','da','hvem','vem','vad','hvad','hvor','var','hur','hvordan',
+    'hvorfor','varför','flickor','pojkar','jenter','gutter','piger','drenge'
+  ]);
+  if (MODERN_SCANDI_CORE.has(c) || (!tok.hits.length && /(ena|erna|arna|ene|ade|ede)$/.test(c))) {
     tok.notes.push({ ok: false, text: `Modern Scandinavian word ("${tok.raw}") — not Classical Old Norse.` });
-      continue;
-    }
+    continue;
+  }
+  // 4. Modern Icelandic lexical innovations (unattested in Classical ON lexicon)
+  if (!tok.hits.length && (/[þðáéíóúýæ]/.test(c) || /(vél|sími|bíll|fræðibok)$/.test(c) || /^(hvernig|núna|stelpa|strákur)$/.test(c) || /(ll|nn)/.test(c))) {
+    tok.notes.push({ ok: false, text: `Modern Icelandic vocabulary ("${tok.raw}") — not attested in Classical Old Norse.` });
+    continue;
+  }
 
-
-
-    if (c === 'og') {
-      tok.notes.push({ ok: false, text: 'Spelling: Classical Old Norse uses "ok" rather than Modern "og"' });
-      continue;
-    }
-
-    if (!tok.hits.length) {
+  if (!tok.hits.length) {
       if (CONJ_ADV.has(c) || PREP_GOV[c]) {
         tok.notes.push({ ok: true, text: `Valid invariant particle/preposition "${tok.raw}"` });
       } else {
