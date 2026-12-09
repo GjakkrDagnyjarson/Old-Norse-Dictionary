@@ -1355,9 +1355,9 @@ function analyzeGrammarClause(words) {
       if (['m', 'f', 'n'].includes(part)) gs.add(part);
     }
     const zd = (h.zorga_def || '').toLowerCase();
-    if (/\bneut\b|\bn\.\b/.test(zd)) gs.add('n');
-    if (/\bfem\b|\bf\.\b/.test(zd)) gs.add('f');
-    if (/\bmasc\b|\bm\.\b/.test(zd)) gs.add('m');
+    if (/(?:^|[^a-z])(?:neut|n\.)(?:$|[^a-z])/.test(zd)) gs.add('n');
+    if (/(?:^|[^a-z])(?:fem|f\.)(?:$|[^a-z])/.test(zd)) gs.add('f');
+    if (/(?:^|[^a-z])(?:masc|m\.)(?:$|[^a-z])/.test(zd)) gs.add('m');
     if (isAdj(h) || /\bpp\b/.test(zd)) {
       if (/(?:tt|it|at|rt|lt|nt|st|kt|gt|pt|ðt|dt)$/.test(tok.clean)) gs.add('n');
     }
@@ -1371,8 +1371,9 @@ function analyzeGrammarClause(words) {
     const pred = parsed[i + 1];
     if (!subj.hits.length || !pred.hits.length) continue;
 
-    const subjNom = subj.hits.filter(h => isNominal(h) && hitCase(h) === 'NOM');
-    const predAdj = pred.hits.filter(h => isAdj(h) || /\bpp\b/i.test(h.zorga_def || ''));
+    const isNomHit = (h) => hitCase(h) === 'NOM' || /\bNOM\b/i.test(h.zorga_def || '');
+    const subjNom = subj.hits.filter(h => isNominal(h) && isNomHit(h));
+    const predAdj = pred.hits.filter(h => (isAdj(h) || /\bpp\b/i.test(h.zorga_def || '')) && isNomHit(h));
     if (!subjNom.length || !predAdj.length) continue;
 
     const sGens = new Set();
