@@ -1152,6 +1152,7 @@ function analyzeGrammarClause(words) {
     continue;
   }
 
+  if(['mig','þig','sig','hvernig','núna','maður','hestur'].includes(c)){tok.notes.push({ok:false,text:'Modern Icelandic form'});continue;}
   if (/ö/.test(c)) {
     tok.notes.push({ ok: false, text: `Modern Icelandic orthography ("ö" in "${tok.raw}") — use Classical Old Norse "ǫ" (or "ø").` });
     continue;
