@@ -166,7 +166,7 @@ function buildTableHTML(lemmaId, highlightForm) {
 }
 
 function simplifyDef(r) {
-  const raw = r.zoega_def || r.mod_def || r.cleasby_def || r.onp_def || "";
+  const raw = r.zoega_def || r.wikt_def || r.cleasby_def || r.onp_def || (r.dagnyjarson_def ? r.dagnyjarson_def.replace(/Crafted from attested Old Norse words.*$/i, "") : "");
   if (!raw) return "";
   let t = raw
     .replace(/\([^)]*\)/g, " ")
@@ -249,7 +249,7 @@ function openEntry(id, matchedForm = '') {
       ${r.cleasby_def ? `<div class="sec-head">CLEASBY &amp; VIGFÚSSON (1874)</div><div class="sec-body">${fmtRawDef(r.cleasby_def)}</div>` : ""}
       ${r.onp_def ? `<div class="sec-head">ONP - UNIV. OF COPENHAGEN (CC BY-SA 4.0)</div><div class="sec-body">${fmtRawDef(r.onp_def)}</div>` : ""}
       ${r.mod_def ? `<div class="sec-head">WIKTIONARY (CC BY-SA 4.0)</div><div class="sec-body">${fmtRawDef(r.mod_def)}</div>` : ""}
-      ${r.dagnyjarson_def ? `<div><div class="sec-head">DAGNÝJARSON — CRAFTED OLD NORSE (NÝYRÐI)</div><div class="sec-body">${fmtRawDef(r.dagnyjarson_def)}</div></div>` : ''}
+      ${r.dagnyjarson_def ? `<div><div class="sec-head">DAGNÝJARSON (2026)</div><div class="sec-body">${fmtRawDef(r.dagnyjarson_def)}</div></div>` : ''}
     </details>` : ""}
   `;
 }
