@@ -1535,7 +1535,7 @@ function runGrammarAnalysis() {
     const ruleText = (item.notes || []).map(n => n.text).join(" · ");
     const hasModern = (item.notes || []).some(n => /modern/i.test(n.text));
     const hasWarn = (item.notes || []).some(n => !n.ok);
-    const stCls = hasModern ? "st-modern" : (isCraftable || alreadySaved) ? "st-compound" : hasWarn ? "st-spelling" : (allOk || resolved.length) ? "st-correct" : "";
+    const hasMismatch = (item.notes || []).some(n => !n.ok && /mismatch/i.test(n.text)); const stCls = hasModern ? "st-modern" : hasMismatch ? "st-mismatch" : (isCraftable || alreadySaved) ? "st-compound" : hasWarn ? "st-spelling" : (allOk || resolved.length) ? "st-correct" : "";
     return `<div class="g-tok ${stCls}" onclick="if(!event.target.closest('button,.g-link'))this.classList.toggle('expanded')"><div class="g-word">${esc(item.raw)}</div><div class="g-summary">${esc(midText)}</div><div class="g-rules">${esc(ruleText)}</div><div class="g-details">${mutBadge}${lines}${notesHTML}${saveBtn}</div></div>`;
   }).join('');
 }
