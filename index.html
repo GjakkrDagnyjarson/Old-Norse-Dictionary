@@ -1032,7 +1032,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   animation: bifrostUpdateGlow 1.8s ease-in-out infinite;
 }
 </style>
-<script src="grammar.js?v=1796794170"></script>
+<script src="grammar.js?v=1796795084"></script>
 </head>
 <body>
 <style id="fullPageViewStyle">
@@ -1369,7 +1369,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1796794170"></script>
+  <script src="app.js?v=1796795084"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1424,7 +1424,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796794170'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796795084'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1490,10 +1490,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1796794170 in background
+    // 2. Fetch fresh index.html and app.js?v=1796795084 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1796794170&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1796795084&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -2220,7 +2220,7 @@ window.selectCleanResult = function(id) {
   if (typeof openFullScreenView === "function") openFullScreenView("entry");
 };
     </script>
-<script src="skaldic.js?v=1796794170"></script>
-<script src="futhark.js?v=1796794170"></script>
+<script src="skaldic.js?v=1796795084"></script>
+<script src="futhark.js?v=1796795084"></script>
 </body>
 </html>

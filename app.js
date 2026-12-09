@@ -1360,7 +1360,7 @@ function analyzeGrammarClause(words) {
 
     const agrees = finiteHits.some(p => {
         if (p.infOnly && !(p.pairs && p.pairs.length)) return false;
-      return p.pairs.some(pr => (!pr.num || pr.num === expNum) && (!pr.per || pr.per === expPer));
+      return p.pairs.some(pr => (!pr.num || pr.num.replace(/^\?/, '') === expNum) && (!pr.per || pr.per.replace(/^\?/, '') === expPer));
     });
 
     if (agrees) {
