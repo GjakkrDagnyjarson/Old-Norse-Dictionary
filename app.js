@@ -1258,8 +1258,7 @@ function analyzeGrammarClause(words) {
   const parseVerbPN = (h) => {
     const zd = (h.zorga_def || '').toUpperCase();
     const num = hitNum(h) || (/PL/.test(zd) ? 'PL' : (/SG/.test(zd) ? 'SG' : ''));
-    const perM = zd.match(/([123])(?:SG|PL)?/);
-    const per = perM ? perM[1] : '';
+    const allP=[...zd.matchAll(/\b([123])(SG|PL)\b/g)]; const per=allP.map(m=>m[1]).join(\"/\")||(zd.match(/\b([123])\b/)||[\"\",\"\"])[1];
     const isInfOnly = /INF/.test(zd) && !/(?:IND|SUBJ|IMP|PRES|PAST)/.test(zd);
     const isPartOnly = /(?:PP|PART)/.test(zd) && !/(?:1|2|3)(?:SG|PL)/.test(zd);
     return { per, num, isInfOnly, isPartOnly };
@@ -1300,7 +1299,7 @@ function analyzeGrammarClause(words) {
     const agrees = finiteHits.some(p => {
       if (p.isInfOnly) return false;
       const numOk = !p.num || p.num === expNum;
-      const perOk = !p.per || p.per === expPer;
+      const perOk = !p.per || p.per.split("/").includes(expPer);
       return numOk && perOk;
     });
 
