@@ -1173,8 +1173,8 @@ function analyzeGrammarClause(words) {
 
     if (f.pos.has('noun') && !f.pos.has('verb')) {
       let hasDet = false;
-      for (let j = Math.max(0, i-2); j < i; j++) {
-        const mf = feats[j]; if (isMod(parsed[j])) continue;
+      for (let j = i-1; j >= Math.max(0, i-2); j--) {
+        const mf = feats[j]; if (mf.cop || mf.pos.has('verb')) break; if (isMod(parsed[j])) continue;
         if (mf.pos.has('det')) {
           hasDet = true;
           if (!overlap(mf.g, f.g) || !overlap(mf.n, f.n) || !overlap(mf.c, f.c)) parsed[j].notes.push({ ok: false, text: `Agreement mismatch: "${parsed[j].raw}" (${[...mf.g].join('/')}.${[...mf.n].join('/')}) vs "${tok.raw}" (${[...f.g].join('/')}.${[...f.n].join('/')}).` });
@@ -1189,7 +1189,7 @@ function analyzeGrammarClause(words) {
       }
     }
 
-    if (f.pos.has('verb') && !f.pos.has('noun') && !f.pos.has('adj')) {
+    if (f.pos.has('verb') && !f.pos.has('noun') && !f.pos.has('adj') && !f.pos.has('prep')) {
       let sIdx = -1;
       for (let j = i-1; j >= Math.max(0, i-3); j--) {
         if (feats[j].pos.has('verb') && !feats[j].pos.has('noun') && !feats[j].pos.has('pron')) break;
