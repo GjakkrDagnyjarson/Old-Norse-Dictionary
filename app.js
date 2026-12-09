@@ -1102,7 +1102,7 @@ function analyzeGrammarClause(words) {
     }
     if (SCANDI.has(c) || (!tok.hits.length && /(ena|erna|arna|ene|ade|ede)$/.test(c))) { tok.notes.push({ ok: false, text: `Modern Scandinavian word ("${tok.raw}").` }); continue; }
     if (!tok.hits.length && (/[\u00fe\u00f0\u00e1\u00e9\u00ed\u00f3\u00fa\u00fd\u00e6]/.test(c) || /(v\u00e9l|s\u00edmi|b\u00edll|fr\u00e6\u00f0ib\u00f3k)$/.test(c) || /^(hvernig|n\u00fana|stelpa|str\u00e1kur)$/.test(c) || /(ll|nn)/.test(c))) { tok.notes.push({ ok: false, text: `Modern Icelandic vocabulary ("${tok.raw}").` }); continue; }
-    if (tok.hits.length && !tok.hits.some(h => h.isCompound || h.isDerived || !(h.form || h.headword) || (h.form || h.headword).toLowerCase() === c)) {
+    if (tok.hits.length && !tok.hits.some(h => h.isCompound || h.isDerived || !(h.form || h.headword) || (h.form || h.headword).toLowerCase() === c || h.pos)) {
       tok.notes.push({ ok: false, text: `Spelling: Classical ON writes "${tok.hits[0].form || tok.hits[0].headword}".` });
     } else if (!tok.hits.length) {
       tok.notes.push({ ok: false, text: `Spelling: "${tok.raw}" not found in Classical ON lexicon.` });
@@ -1135,7 +1135,7 @@ function analyzeGrammarClause(words) {
     }
     if (f.pos.has('noun') && !f.p.size) f.p.add('3');
     if (f.pos.has('noun')) {
-      if (w.endsWith('it') && !f.g.size) { f.g.add('n'); f.n.add('SG'); if(!f.c.size){f.c.add('NOM');f.c.add('ACC');} }
+      if (w.endsWith('it')) { f.g.add('n'); f.n.add('SG'); if(!f.c.size){f.c.add('NOM');f.c.add('ACC');} }
       else if (w.endsWith('inn') && !f.g.size) { f.g.add('m'); f.n.add('SG'); }
       else if (w.endsWith('in') && !f.g.size) { f.g.add('f'); f.g.add('n'); }
       if (w.endsWith('um')) { f.n.add('PL'); f.c.add('DAT'); }
