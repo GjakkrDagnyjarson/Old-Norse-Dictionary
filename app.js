@@ -249,6 +249,7 @@ function openEntry(id, matchedForm = '') {
       ${r.cleasby_def ? `<div class="sec-head">CLEASBY &amp; VIGFÚSSON (1874)</div><div class="sec-body">${fmtRawDef(r.cleasby_def)}</div>` : ""}
       ${r.onp_def ? `<div class="sec-head">ONP - UNIV. OF COPENHAGEN (CC BY-SA 4.0)</div><div class="sec-body">${fmtRawDef(r.onp_def)}</div>` : ""}
       ${r.mod_def ? `<div class="sec-head">WIKTIONARY (CC BY-SA 4.0)</div><div class="sec-body">${fmtRawDef(r.mod_def)}</div>` : ""}
+      ${r.dagnyjarson_def ? `<div><div class="sec-head">DAGNÝJARSON — CRAFTED OLD NORSE (NÝYRÐI)</div><div class="sec-body">${fmtRawDef(r.dagnyjarson_def)}</div></div>` : ''}
     </details>` : ""}
   `;
 }
