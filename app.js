@@ -975,6 +975,11 @@ function detectModernScandinavian(raw) {
 
   const isDirect = {
     'ég': 'ek', 'það': 'þat', 'hvað': 'hvat', 'éta': 'eta', 'féll': 'fell',
+    'mig': 'Modern Icelandic pronoun — use Classical Old Norse "mik".',
+    'þig': 'Modern Icelandic pronoun — use Classical Old Norse "þik".',
+    'sig': 'Modern Icelandic pronoun — use Classical Old Norse "sik".',
+    'hvernig': 'Modern Icelandic adverb — use Classical Old Norse "hversu" or "hvern veg".',
+    'núna': 'Modern Icelandic adverb — use Classical Old Norse "nú".',
     'maður': 'maðr', 'dagur': 'dagr', 'vetur': 'vetr', 'kunngt': 'kunnt'
   };
   if (isDirect[w]) return { lang: 'Modern Icelandic', suggestion: isDirect[w] };
@@ -1072,7 +1077,7 @@ window.detectOldNorseMutation = function(raw, headword) {
 
 function analyzeGrammarClause(words) {
   const isSkaldic = (window.GRAM_MODE === 'skaldic');
-  const norm = s => (s || '').toLowerCase().replace(/[^a-záéíóúýæøǫœþð+]/g, '');
+  const norm = s => (s || '').normalize('NFC').toLowerCase().replace(/[^a-z0-9áéíóúýæøœǫþðöäå]/g, '');
 
   const parsed = words.map(w => ({
     raw: w,
@@ -1141,6 +1146,11 @@ function analyzeGrammarClause(words) {
     'efter', 'mycket', 'mange', 'huset', 'boken', 'flicka', 'pojke', 'jente',
     'gutt', 'dreng', 'pige'
   ]);
+
+  if (c.endsWith('ur') && tok.hits.length && !tok.hits.some(h => (h.form || '').toLowerCase() === c)) {
+    tok.notes.push({ ok: false, text: `Modern Icelandic epenthetic "-ur" in "${tok.raw}" — Classical Old Norse uses "-r".` });
+    continue;
+  }
 
   if (/ö/.test(c)) {
     tok.notes.push({ ok: false, text: `Modern Icelandic orthography ("ö" in "${tok.raw}") — use Classical Old Norse "ǫ" (or "ø").` });
