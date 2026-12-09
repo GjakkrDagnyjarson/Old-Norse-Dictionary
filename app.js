@@ -331,7 +331,7 @@ window.onerror = (m, u, l) => { const st = $("subStatus"); if (st) { st.style.di
   const st = $("subStatus"); st.style.display = "block"; st.textContent = "1/3 Loading DB...";
   try {
     const SQL = await initSqlJs({ locateFile: f => f });
-    const res = await fetch('old_norse.db.gz');
+    const res = await fetch('old_norse_db.gz?v=' + Date.now(), { cache: 'no-store' });
     const raw = new Uint8Array(await res.arrayBuffer());
     let buf;
     if (raw[0] === 0x1f && raw[1] === 0x8b) {
