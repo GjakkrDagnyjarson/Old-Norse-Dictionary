@@ -217,7 +217,7 @@ function openEntry(id, matchedForm = '') {
   $('detailCard').innerHTML = `
     <div class="det-top">
       <div><span class="det-hw">${esc(r.headword)}${meta ? `<span class="det-pos">${esc(meta)}` : ''}</div>
-      <button class="back-pill" onclick="if(typeof RETURN_TO_GRAMMAR!=='undefined'&&RETURN_TO_GRAMMAR){openGrammarList();}else{var dc=document.getElementById('detailCard');if(dc)dc.style.display='none';var rt=document.querySelector('.root');if(rt)rt.classList.remove('open');var ss=document.getElementById('subStatus');if(ss)ss.style.display='block';var lc=document.getElementById('listCard');if(lc){lc.style.cssText='display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; align-content: start !important; flex: 1; min-height: 0; overflow-y: auto;';}}">←</button>
+      <button class="back-pill" onclick="if(typeof RETURN_TO_GRAMMAR!=='undefined'&&RETURN_TO_GRAMMAR){openGrammarList();}else{var dc=document.getElementById('detailCard');if(dc)dc.style.display='none';var rt=document.querySelector('.root');if(rt)rt.classList.remove('open');var ss=document.getElementById('subStatus');if(ss)ss.style.display='block';var lc=document.getElementById('listCard');if(lc){lc.style.css?v=1796802991Text='display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; align-content: start !important; flex: 1; min-height: 0; overflow-y: auto;';}}">←</button>
     </div>
     <div class="det-yf">Younger Futhark: ${toYoungerFuthark(r.headword)}</div>
     ${(() => {

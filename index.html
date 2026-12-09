@@ -1369,7 +1369,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1796802626"></script>
+  <script src="app.js?v=1796802991"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1424,7 +1424,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796802626'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796802991'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1490,10 +1490,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1796802626 in background
+    // 2. Fetch fresh index.html and app.js?v=1796802991 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1796802626&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1796802991&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -1848,7 +1848,7 @@ function toggleBindrune() {
     if (!document.getElementById("futharkBranchBar")) {
       var bar = document.createElement("div");
       bar.id = "futharkBranchBar";
-      bar.style.cssText = "display:flex;gap:8px;margin-top:auto;padding-top:12px;margin-bottom:8px;";
+      bar.style.css?v=1796802991Text = "display:flex;gap:8px;margin-top:auto;padding-top:12px;margin-bottom:8px;";
       bar.innerHTML = "<button type=\"button\" id=\"toggleLongBranch\" onclick=\"setFutharkBranch('lb')\" style=\"flex:1;padding:8px 10px;border-radius:8px;border:1.5px solid #b88446;background:#3a2210;color:#ffe2b0;font-weight:bold;font-size:13px;cursor:pointer;\">Long-Branch</button><button type=\"button\" id=\"toggleShortTwig\" onclick=\"setFutharkBranch('st')\" style=\"flex:1;padding:8px 10px;border-radius:8px;border:1.5px solid #4a3319;background:#1c1008;color:#a8875a;font-weight:bold;font-size:13px;cursor:pointer;\">Short-Twig</button>";
       g.parentNode.insertBefore(bar, g);
       g.style.marginTop = "0";
@@ -1904,7 +1904,7 @@ function toggleBindrune() {
   var inp = document.getElementById("futharkInput");
   if (inp && !document.getElementById("futharkBackspaceBtn")) {
     var wrap = document.createElement("div");
-    wrap.style.cssText = "position:relative;display:flex;align-items:center;margin-bottom:8px;";
+    wrap.style.css?v=1796802991Text = "position:relative;display:flex;align-items:center;margin-bottom:8px;";
     inp.parentNode.insertBefore(wrap, inp);
     wrap.appendChild(inp);
     inp.style.marginBottom = "0";
@@ -1914,7 +1914,7 @@ function toggleBindrune() {
     btn.id = "futharkBackspaceBtn";
     btn.textContent = "⌫";
     btn.title = "Backspace";
-    btn.style.cssText = "position:absolute;right:6px;background:transparent;border:none;color:#e6c088;font-size:18px;padding:4px 8px;cursor:pointer;";
+    btn.style.css?v=1796802991Text = "position:absolute;right:6px;background:transparent;border:none;color:#e6c088;font-size:18px;padding:4px 8px;cursor:pointer;";
     btn.onclick = function(){
       var chars = Array.from(inp.value || "");
       chars.pop();
