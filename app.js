@@ -1158,7 +1158,7 @@ function analyzeGrammarClause(words) {
       (typeof ON_CLOSED_CLASS !== 'undefined' && !!ON_CLOSED_CLASS[k]) ||
       (typeof ON_INDECLINABLES !== 'undefined' && !!ON_INDECLINABLES[k]) ||
       (typeof ON_DETERMINERS !== 'undefined' && !!ON_DETERMINERS[k]) ||
-      (typeof fastInflected === 'function' && fastInflected(k, false).length > 0)
+      (typeof fastInflected === 'function' && fastInflected(k, false).length > 0 || (typeof lookupGrammarToken === 'function' && lookupGrammarToken(k).some(h => h.pos && !h.isCompound)))
     ));
     const isAttestedOldNorse = (
       (typeof ON_CLOSED_CLASS !== 'undefined' && !!ON_CLOSED_CLASS[c]) ||
