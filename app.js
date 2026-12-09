@@ -1346,6 +1346,61 @@ function analyzeGrammarClause(words) {
     }
   }
 
+  // 4D. Copula / Linking Verb Predicate Adjective & Participle Agreement Pass
+  const COPULA_FORMS = new Set(['er', 'eru', 'em', 'ert', 'erum', 'eruð', 'var', 'vart', 'váru', 'várum', 'váruð', 'verðr', 'verða', 'varð', 'urðu', 'sé', 'sért', 'séum', 'séuð', 'séu', 'væri', 'værir', 'værim', 'værið', 'væru']);
+  const inferFormGenders = (tok, h) => {
+    const gs = new Set();
+    const gRaw = (h.gender || '').toLowerCase();
+    for (const part of gRaw.split(/[^a-z]+/)) {
+      if (['m', 'f', 'n'].includes(part)) gs.add(part);
+    }
+    const zd = (h.zorga_def || '').toLowerCase();
+    if (/\bneut\b|\bn\.\b/.test(zd)) gs.add('n');
+    if (/\bfem\b|\bf\.\b/.test(zd)) gs.add('f');
+    if (/\bmasc\b|\bm\.\b/.test(zd)) gs.add('m');
+    if (isAdj(h) || /\bpp\b/.test(zd)) {
+      if (/(?:tt|it|at|rt|lt|nt|st|kt|gt|pt|ðt|dt)$/.test(tok.clean)) gs.add('n');
+    }
+    return gs;
+  };
+
+  for (let i = 1; i < parsed.length - 1; i++) {
+    const cop = parsed[i];
+    if (!COPULA_FORMS.has(cop.clean)) continue;
+    const subj = parsed[i - 1];
+    const pred = parsed[i + 1];
+    if (!subj.hits.length || !pred.hits.length) continue;
+
+    const subjNom = subj.hits.filter(h => isNominal(h) && hitCase(h) === 'NOM');
+    const predAdj = pred.hits.filter(h => isAdj(h) || /\bpp\b/i.test(h.zorga_def || ''));
+    if (!subjNom.length || !predAdj.length) continue;
+
+    const sGens = new Set();
+    const sNums = new Set();
+    subjNom.forEach(h => {
+      inferFormGenders(subj, h).forEach(g => sGens.add(g));
+      const n = hitNum(h);
+      if (n) sNums.add(n);
+    });
+
+    const pGens = new Set();
+    const pNums = new Set();
+    predAdj.forEach(h => {
+      inferFormGenders(pred, h).forEach(g => pGens.add(g));
+      const n = hitNum(h);
+      if (n) pNums.add(n);
+    });
+
+    const genMatch = !sGens.size || !pGens.size || [...sGens].some(g => pGens.has(g));
+    const numMatch = !sNums.size || !pNums.size || [...sNums].some(n => pNums.has(n));
+
+    if (genMatch && numMatch) {
+      pred.notes.push({ ok: true, text: `Predicate agrees with "${subj.raw}" (${[...sGens].join('/') || '?'} ${[...sNums].join('/') || '?'})` });
+    } else {
+      pred.notes.push({ ok: false, text: `Predicate mismatch: "${subj.raw}" (${[...sGens].join('/') || '?'} ${[...sNums].join('/') || '?'}) vs "${pred.raw}" (${[...pGens].join('/') || '?'} ${[...pNums].join('/') || '?'})` });
+    }
+  }
+
   // 5. Finalize Validated Notes for Clean Tokens
   for (const tok of parsed) {
     if (!tok.notes.length && tok.hits.length) {
