@@ -1052,9 +1052,9 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 #bifrostGridBtn .bifrost-arrow-base,
 #bifrostGridBtn .bifrost-arrow-aura {
   position: absolute;
-  left: 44%;
-  top: 37%;
-  width: 88%;
+  left: 41%;
+  top: 33%;
+  width: 96%;
   height: auto;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -1206,7 +1206,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 #fsTopBar button { pointer-events: auto !important; }
 </style>
 <div id="homeStatsBanner">83,473 Headwords &bull; 1,798,275 Paradigm Forms<br>1,271,421 Unique Old Norse Wordforms</div>
-<div id="homeVersionFooter">ver 4.132</div>
+<div id="homeVersionFooter">ver 4.133</div>
 <div id="fullScreenPage">
   <div id="fsTopBar">
     <span id="fsTitle">Old Norse</span>
@@ -1436,7 +1436,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1796906772"></script>
+  <script src="app.js?v=1796906971"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1491,7 +1491,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796906772'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796906971'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1557,10 +1557,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1796906772 in background
+    // 2. Fetch fresh index.html and app.js?v=1796906971 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1796906772&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1796906971&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
