@@ -5,7 +5,7 @@
 window.__updReady = false;
 function applyUpdateBtnGlow() {
   if (!window.__updReady) return;
-  var btn = document.getElementById('updateBtn');
+  const btn = document.getElementById('updateBtn');
   if (btn) {
     btn.classList.remove('upd-ok');
     btn.classList.add('upd-ready');
@@ -13,17 +13,16 @@ function applyUpdateBtnGlow() {
   }
 }
 function markUpdateReady() {
-  window._bifrostUpdatePending = true;
-  var b = document.getElementById('bifrostGridBtn');
-  if (b) b.classList.add('update-ready');
+  window.__updReady = true;
+  applyUpdateBtnGlow();
 }
 window.addEventListener('DOMContentLoaded', applyUpdateBtnGlow);
 async function handleUpdateClick() {
-  var btn = document.getElementById('updateBtn');
+  const btn = document.getElementById('updateBtn');
   if (btn) btn.style.transform = 'rotate(360deg)';
   try {
     if ('caches' in window) {
-      var keys = await caches.keys();
+      const keys = await caches.keys();
       await Promise.all(keys.map(k => caches.delete(k)));
     }
     function triggerAllUpdateChecks() {
@@ -40,7 +39,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) trig
 window.addEventListener('pageshow', triggerAllUpdateChecks);
 setInterval(triggerAllUpdateChecks, 60000);
 if ('serviceWorker' in navigator) {
-      var regs = await navigator.serviceWorker.getRegistrations();
+      const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map(r => r.unregister()));
     }
   } catch (e) {}
@@ -52,7 +51,7 @@ if ('serviceWorker' in navigator) {
     if (!reg) return;
     if (reg.waiting) markUpdateReady();
     reg.addEventListener('updatefound', () => {
-      var nw = reg.installing;
+      const nw = reg.installing;
       if (nw) nw.addEventListener('statechange', () => {
         if (nw.state === 'installed' && navigator.serviceWorker.controller) markUpdateReady();
       });
@@ -69,7 +68,7 @@ if ('serviceWorker' in navigator) {
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body {
   width: 100%; height: 100%; overflow: hidden;
-  background: #140d08 url('./bg_norse.jpg?v=68') center/100% 100% no-repeat;
+  background: #140d08 url('./bg_norse.jpg?v=58') center/100% 100% no-repeat;
   font-family: Georgia, 'Times New Roman', serif;
   color: #F8F1E5;
 }
@@ -237,39 +236,30 @@ html, body {
 
 .tbl-wrap {
   width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  border: 1px solid #6b4723;
-  border-radius: 8px;
-  background: rgba(30, 17, 8, 0.78);
-  margin-bottom: 10px;
+  overflow: visible;
 }
 .tbl-wrap table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
-  font-size: 11px;
-  line-height: 1.25;
+  font-size: 9.5px;
+  line-height: 1.2;
 }
-.tbl-wrap th {
-  color: #e8c988;
-  font-weight: bold;
-  text-align: left;
-  background: rgba(45, 26, 12, 0.85);
+.tbl-wrap th:first-child,
+.tbl-wrap td:first-child {
+  width: 13%;
+}
+.tbl-wrap th:not(:first-child),
+.tbl-wrap td:not(:first-child) {
+  width: 21.75%;
 }
 .tbl-wrap th,
 .tbl-wrap td {
-  padding: 6px 8px;
-  white-space: nowrap;
-  border-bottom: 1px solid rgba(138, 94, 50, 0.35);
-  border-right: 1px solid rgba(138, 94, 50, 0.25);
-  vertical-align: middle;
-}
-.tbl-wrap tr:last-child td {
-  border-bottom: none;
-}
-.tbl-wrap th:last-child,
-.tbl-wrap td:last-child {
-  border-right: none;
+  padding: 3px 2px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  vertical-align: top;
 }
 
 .alpha-btn {
@@ -558,58 +548,6 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 
 
 
-
-/* Multi-column Word Lists */
-#listCard[style*="display: block"], #listCard[style*="display:block"] {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  align-content: start !important;
-}
-@media (min-width: 640px) {
-  #listCard[style*="display: block"], #listCard[style*="display:block"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
-}
-#listCard > .word-row {
-  border: 1px solid rgba(218, 165, 50, 0.35) !important;
-  border-radius: 8px !important;
-  padding: 8px 10px !important;
-  background: rgba(34, 19, 9, 0.72) !important;
-  word-break: break-word !important;
-  margin: 0 !important;
-}
-#listCard > .word-row[style*="text-align:center"],
-#listCard > div:not(.word-row) {
-  grid-column: 1 / -1 !important;
-}
-
-
-/* Multi-column Word Lists */
-#listCard[style*="display: block"], #listCard[style*="display:block"] {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  align-content: start !important;
-}
-@media (min-width: 640px) {
-  #listCard[style*="display: block"], #listCard[style*="display:block"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
-}
-#listCard > .word-row {
-  border: 1px solid rgba(218, 165, 50, 0.35) !important;
-  border-radius: 8px !important;
-  padding: 8px 10px !important;
-  background: rgba(34, 19, 9, 0.72) !important;
-  word-break: break-word !important;
-  margin: 0 !important;
-}
-#listCard > .word-row[style*="text-align:center"],
-#listCard > div:not(.word-row) {
-  grid-column: 1 / -1 !important;
-}
-
 /* Carved Dark-Oak Theme for List, Detail, and Grammar & Syntax Analyzer */
 #listCard, #detailCard {
   background: rgba(20, 11, 5, 0.94) !important;
@@ -686,58 +624,14 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   transform: translateY(1px) !important;
   filter: brightness(1.12) !important;
 }
-  :has(> .g-tok) {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-    align-items: flex-start !important;
-  }
-  .g-tok {
-    background: linear-gradient(180deg, #4b3d16 0%, #2e170a 100%) !important;
-    border: 1.5px solid #5c4b39 !important;
-    border-radius: 6px !important;
-    padding: 4px 8px !important;
-    margin-bottom: 0 !important;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45) !important;
-    flex: 0 1 auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    cursor: pointer !important;
-    transition: border-color 0.15s ease !important;
-  }
-  .g-tok .g-word {
-    font-size: 15px !important;
-    line-height: 1.2 !important;
-  }
-  .g-tok.ok-border { border-color: #4f8f5a !important; }
-  .g-tok.warn-border { border-color: #a87b32 !important; }
-  .g-tok.expanded {
-    flex: 1 1 100% !important;
-    border-color: #d4af37 !important;
-  }
-  .g-summary {
-    font-size: 9.5px !important;
-    color: #e0c988 !important;
-    opacity: 0.85 !important;
-    line-height: 1.15 !important;
-  }
-  .g-details {
-    display: none;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(212, 175, 55, 0.25);
-  }
-  .g-tok:not(.expanded) .g-summary,
-  .g-tok:not(.expanded) .g-rules {
-    display: none !important;
-  }
-  .g-tok:not(.expanded) .g-word {
-    margin-bottom: 0 !important;
-  }
-  .g-tok.expanded .g-details {
-    display: block;
-  }
+.g-tok {
+  background: rgba(34, 19, 9, 0.88) !important;
+  border: 1px solid rgba(156, 107, 57, 0.45) !important;
+  border-left: 3px solid #b88246 !important;
+  border-radius: 7px !important;
+  padding: 8px 10px !important;
+  margin-bottom: 8px !important;
+}
 .g-word {
   font-size: 16px !important;
   font-weight: 700 !important;
@@ -762,173 +656,6 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   #mainArea { position: relative !important; top: 0 !important; transform: none !important; margin-top: 8px !important; }
   
 }
-
-#searchBarDrawer { display: none !important; }
-#cleanSearchOverlay {
-  display: none; position: fixed; inset: 0; z-index: 9999;
-  background: #140b05; color: #f5deb3; overflow-y: auto; padding: 14px;
-}
-#cleanSearchOverlay.open { display: block; }
-#cleanSearchHeader {
-  display: flex; align-items: center; justify-content: space-between;
-  border-bottom: 1px solid rgba(218,165,50,0.35); padding-bottom: 10px; margin-bottom: 12px;
-}
-#cleanSearchRow { display: flex; gap: 8px; margin-bottom: 10px; }
-#cleanSearchInput, #cleanDefInput {
-  flex: 1; padding: 10px 12px; border-radius: 8px;
-  border: 1px solid rgba(218,165,50,0.45); background: #221309;
-  color: #f5deb3; font-size: 16px; outline: none;
-}
-#cleanSearchClear, #cleanSearchHome {
-  padding: 8px 14px; border-radius: 8px;
-  border: 1px solid rgba(218,165,50,0.45); background: #2c180c;
-  color: #ffd27d; font-weight: 700; cursor: pointer;
-}
-#cleanSearchGrid {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px; margin-top: 8px;
-}
-@media (min-width: 640px) {
-  #cleanSearchGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-.cs-card {
-  border: 1px solid rgba(218,165,50,0.35); border-radius: 8px;
-  padding: 8px 10px; background: rgba(34,19,9,0.78);
-  cursor: pointer; word-break: break-word;
-}
-
-  #gramResults {
-    display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
-    gap: 8px !important;
-    align-items: stretch !important;
-  }
-  .g-tok {
-    background: #1c1008 !important;
-    border: 1px solid #5c3f21 !important;
-    border-radius: 6px !important;
-    padding: 6px 4px !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    text-align: center !important;
-    cursor: pointer !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-  }
-  .g-tok.expanded {
-    grid-column: 1 / -1 !important;
-    text-align: left !important;
-    padding: 10px !important;
-    border-color: #d4af37 !important;
-  }
-  .g-tok .g-word {
-    color: #ffdd96 !important;
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    margin-bottom: 2px !important;
-  }
-  .g-summary {
-    color: #e4c080 !important;
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    line-height: 1.2 !important;
-  }
-  .g-rules {
-    color: #a8895c !important;
-    font-size: 10px !important;
-    line-height: 1.2 !important;
-    margin-top: 3px !important;
-    word-break: break-word !important;
-  }
-  .g-details {
-    display: none;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid #5c3f21;
-  }
-  .g-tok.expanded .g-details {
-    display: block;
-  }
-
-
-  .gram-legend {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    gap: 10px;
-    white-space: nowrap;
-    justify-content: center;
-    margin-bottom: 10px;
-    font-size: 11px;
-    color: #e0c988;
-  }
-  .gram-legend span {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .gram-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-  .g-tok.st-correct { border: none !important; background: transparent !important; color: #4ade80 !important; }
-  .g-tok.st-spelling { border: none !important; background: transparent !important; color: #facc15 !important; }
-  .g-tok.st-modern { border: none !important; background: transparent !important; color: #ff3b30 !important; }
-  .g-tok.st-compound { border: none !important; background: transparent !important; color: #38bdf8 !important; }
-
-
-  #gramResults {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: baseline !important;
-    gap: 3px 5px !important;
-    padding: 8px 4px !important;
-  }
-  .g-tok {
-    background: transparent !important;
-    border: none !important;
-    border-radius: 0 !important;
-    padding: 2px 0 !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    display: inline-block !important;
-    width: auto !important;
-    cursor: pointer !important;
-  }
-  .g-tok .g-summary,
-  .g-tok .g-rules {
-    display: none !important;
-  }
-  .g-tok .g-word {
-    font-size: 12.5px !important;
-    font-weight: 500 !important;
-    line-height: 1.45 !important;
-  }
-  .g-tok.st-correct .g-word { color: #4ade80 !important; }
-  .g-tok.st-spelling .g-word { color: #facc15 !important; }
-  .g-tok.st-modern .g-word { color: #ff3b30 !important; }
-    .g-tok.st-mismatch { border: none !important; background: transparent !important; color: #ff85c0 !important; }
-    .g-tok.st-mismatch .g-word { color: #ff85c0 !important; }
-  .g-tok.st-compound .g-word { color: #38bdf8 !important; }
-  .g-tok.expanded {
-    display: block !important;
-    flex-basis: 100% !important;
-    width: 100% !important;
-    background: #1c1008 !important;
-    border: 1px solid #5c3f21 !important;
-    border-radius: 6px !important;
-    padding: 10px !important;
-    margin: 4px 0 !important;
-    text-align: left !important;
-  }
-  .g-tok.expanded .g-summary,
-  .g-tok.expanded .g-rules {
-    display: block !important;
-  }
-
 </style>
 <style>
 #runeToolsRow { position: relative !important; z-index: 5 !important; margin: 10px auto 14px !important; }
@@ -971,26 +698,24 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 </style>
 
 <style id="carvedAlphaStyle">
-@keyframes bifrostUpdateGlow {
-  0%, 100% {
-    backdrop-filter: brightness(1.05) saturate(1.1);
-    -webkit-backdrop-filter: brightness(1.05) saturate(1.1);
-  }
-  50% {
-    backdrop-filter: brightness(1.65) saturate(1.85) contrast(1.15);
-    -webkit-backdrop-filter: brightness(1.65) saturate(1.85) contrast(1.15);
-  }
+@keyframes bifrostRainbow {
+  0%   { box-shadow: 0 0 10px rgba(255, 65, 65, 0.85), inset 0 0 8px rgba(255, 190, 0, 0.6); border-color: #ff5252; }
+  20%  { box-shadow: 0 0 11px rgba(255, 215, 40, 0.85), inset 0 0 8px rgba(80, 230, 100, 0.6); border-color: #ffd740; }
+  40%  { box-shadow: 0 0 11px rgba(60, 230, 130, 0.85), inset 0 0 8px rgba(50, 190, 255, 0.6); border-color: #69f0ae; }
+  60%  { box-shadow: 0 0 11px rgba(65, 165, 255, 0.85), inset 0 0 8px rgba(175, 95, 255, 0.6); border-color: #448aff; }
+  80%  { box-shadow: 0 0 11px rgba(205, 85, 255, 0.85), inset 0 0 8px rgba(255, 75, 155, 0.6); border-color: #e040fb; }
+  100% { box-shadow: 0 0 10px rgba(255, 65, 65, 0.85), inset 0 0 8px rgba(255, 190, 0, 0.6); border-color: #ff5252; }
 }
 #carvedAlphaOverlay {
   position: fixed;
-  left: 12.2%;
-  right: 12.2%;
-  top: 37.5%;
-  height: 41.2%;
+  left: 11.5%;
+  right: 11.5%;
+  top: 39.2%;
+  height: 41.5%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  z-index: 50;
+  z-index: 15;
   pointer-events: auto;
 }
 .carved-row {
@@ -998,7 +723,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  height: 14.8%;
+  height: 15.2%;
 }
 .carved-row.last-row {
   justify-content: space-evenly;
@@ -1009,166 +734,27 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   width: 14.5%;
   height: 100%;
   background: transparent;
-  border: none;
+  border: 1.5px solid transparent;
   border-radius: 50%;
   cursor: pointer;
   padding: 0;
   color: transparent;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.1s ease;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
 }
 .carved-hit:active {
   transform: scale(0.92);
+  box-shadow: 0 0 10px rgba(240, 211, 162, 0.65);
+  border-color: rgba(240, 211, 162, 0.6);
 }
 #bifrostGridBtn {
-  position: relative !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  border: none !important;
-  overflow: visible !important;
-}
-#bifrostGridBtn.update-ready::before {
-  content: "";
-  position: absolute;
-  left: 53%;
-  top: 44%;
-  width: 88%;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  pointer-events: none;
-  background: conic-gradient(
-    from 0deg,
-    #ff2a6d,
-    #ff9e00,
-    #ffe600,
-    #00f59b,
-    #00d4ff,
-    #9d4edd,
-    #ff2a6d
-  );
-  box-shadow:
-    0 0 10px 3px rgba(0, 229, 255, 0.85),
-    0 0 18px 6px rgba(255, 42, 109, 0.65),
-    0 0 26px 9px rgba(157, 78, 221, 0.55);
-  mix-blend-mode: screen;
-  animation: bifrostUpdateGlow 2.2s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(255,255,255,0.05) 30%, rgba(255,0,128,0.18) 65%, rgba(0,210,255,0.24) 100%);
+  border: 1.8px solid #ffd740;
+  animation: bifrostRainbow 4.5s linear infinite;
 }
 </style>
-<script src="grammar.js?v=1796802626"></script>
 </head>
 <body>
-<style id="fullPageViewStyle">
-#fullScreenPage {
-  display: none !important;
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  background: #140b05 !important;
-  z-index: 9999 !important;
-  flex-direction: column !important;
-  padding: 14px 14px 18px 14px !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important;
-}
-#fullScreenPage.active {
-  display: flex !important;
-}
-#fsTopBar {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding-bottom: 10px !important;
-  margin-bottom: 10px !important;
-  border-bottom: 1.5px solid #7d562b !important;
-  flex-shrink: 0 !important;
-}
-#fsTitle {
-  color: #f0d3a2 !important;
-  font-size: 18px !important;
-  font-weight: bold !important;
-  letter-spacing: 0.5px !important;
-}
-#fsHomeBtn {
-  background: rgba(45, 26, 12, 0.96) !important;
-  color: #f0d3a2 !important;
-  border: 1.5px solid #8a5e32 !important;
-  border-radius: 8px !important;
-  padding: 6px 14px !important;
-  font-size: 14px !important;
-  font-weight: bold !important;
-  cursor: pointer !important;
-}
-#fsBody {
-  flex: 1 !important;
-  min-height: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-}
-#fsBody #searchBarDrawer {
-  margin-bottom: 10px !important;
-  flex-shrink: 0 !important;
-}
-#fsBody #futharkCard,
-#fsBody #bindruneCard,
-#fsBody #helpCard,
-#fsBody #listCard,
-#fsBody #detailCard {
-  flex: 1 !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow-y: auto !important;
-  border: none !important;
-  background: transparent !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-</style>
-<style id="homeVerStyle">
-#homeStatsBanner {
-  position: fixed;
-  left: 10%;
-  width: 80%;
-  top: 79.5%; line-height: 1.35;
-  text-align: center;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(11px, 3.1vw, 13.5px);
-  font-weight: bold;
-  letter-spacing: 0.4px;
-  color: #e8cfa0;
-  text-shadow: 0 1px 2px #000, 0 2px 4px rgba(0, 0, 0, 0.9);
-  pointer-events: none;
-  z-index: 20;
-}
-#homeVersionFooter {
-  position: fixed;
-  left: 10%;
-  right: 10%;
-  top: 93.4%;
-  text-align: center;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(11px, 3.35vw, 14px);
-  font-weight: bold;
-  letter-spacing: 0.4px;
-  color: #e8cfa0;
-  text-shadow: 0 1px 2px #000, 0 2px 4px rgba(0, 0, 0, 0.9);
-  pointer-events: none;
-  z-index: 20;
-}
-#fsTopBar button { pointer-events: auto !important; }
-</style>
-<div id="homeStatsBanner">83,473 Headwords &bull; 1,798,275 Paradigm Forms<br>1,271,421 Unique Old Norse Wordforms</div>
-<div id="homeVersionFooter">ver 4.126</div>
-<div id="fullScreenPage">
-  <div id="fsTopBar">
-    <span id="fsTitle">Old Norse</span>
-    <button id="fsHomeBtn" onclick="openFullScreenView('home')">Home</button>
-  </div>
-  <div id="fsBody"></div>
-</div>
 <div id="carvedAlphaOverlay" aria-label="Old Norse Alphabet and Bifröst Update">
   <div class="carved-row">
     <button id="bifrostGridBtn" class="carved-hit" aria-label="Bifröst Update" title="Bifröst — Update & Reload" onclick="triggerBifrostUpdate()"></button>
@@ -1220,20 +806,20 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 <div id="root">
   <div class="title"><span>GJAKKR DAGNÝJARSON'S</span>OLD NORSE DICTIONARY</div>
   <div class="top-bar" style="display:grid;grid-template-columns:repeat(3,1fr);row-gap:18px;column-gap:10px;margin-bottom:10px;width:100%;box-sizing:border-box;">
-  <button id="skaldicFreshBtn" class="nav-btn" onclick="openSkaldicFresh();return false;" style="width:100%;padding:10px 4px;font-size:14px;white-space:nowrap;">Skáldic Meter</button>
-<button id="searchToggleBtn" class="nav-btn" onclick="toggleSearchBar()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Search</button>
+  <button id="topHomeBtn" class="nav-btn" onclick="if(typeof closeRuneCards==='function')closeRuneCards();if(typeof renderHome==='function')renderHome();" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Home</button>
+  <button id="searchToggleBtn" class="nav-btn" onclick="toggleSearchBar()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Search</button>
   <button id="grammarBtn" class="nav-btn" onclick="setMainView('grammar')" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Grammar</button>
-  <button id="futharkFreshBtn" class="nav-btn" onclick="openFutharkFresh();return false;" style="width:100%;padding:10px 4px;font-size:14px;white-space:nowrap;">ᚦ Fuþark</button>
-<button id="bindruneBtn" class="nav-btn" onclick="toggleBindrune()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">ᛉ Bindrunes</button>
+  <button id="youngerFutharkBtn" class="nav-btn" onclick="toggleYoungerFuthark()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">ᚠ Fuþark</button>
+  <button id="bindruneBtn" class="nav-btn" onclick="toggleBindrune()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">ᛉ Bindrunes</button>
   <button id="helpBtn" class="nav-btn" onclick="toggleHelpCard()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Help</button>
 </div>
-<div id="searchBarDrawer" style="display:none;align-items:center;gap:6px;width:100%;margin:6px auto 2px;box-sizing:border-box;"><button id="homeBtn" class="nav-btn" style="display:none">Home</button><input id="searchBox" type="text" placeholder="Search Old Norse..." autocomplete="off" / autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button id="clearSearchBtn" class="nav-btn" onclick="var sb=document.getElementById('searchBox');if(sb){sb.value='';sb.dispatchEvent(new Event('input'));sb.focus();}var lc=document.getElementById('listCard'),st=document.getElementById('subStatus');if(lc)lc.style.display='none';if(st)st.style.display='none';" style="padding:6px 12px;font-size:13px;white-space:nowrap;">Clear</button></div>
+<div id="searchBarDrawer" style="display:none;align-items:center;gap:6px;width:100%;margin:6px auto 2px;box-sizing:border-box;"><button id="homeBtn" class="nav-btn" style="display:none">Home</button><input id="searchBox" type="search" placeholder="Search Old Norse..." autocomplete="off" /><button class="nav-btn" onclick="toggleSearchBar(false)" style="padding:6px 10px;font-size:13px;">✕</button></div>
   <div id="subStatus" style="display:none">Loading Old Norse database...</div>
   <div id="mainArea">
 <div id="futharkCard" class="card-box" style="display:none;margin-top:8px;">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
     <strong style="color:#e6c088;font-size:15px;">Younger Futhark (16 Runes)</strong>
-    <button onclick="openFullScreenView('home')" style="background:transparent;border:1px solid #6e4e26;color:#d6b17a;border-radius:6px;padding:2px 8px;cursor:pointer;">✕</button>
+    <button onclick="setMainView('home')" style="background:transparent;border:1px solid #6e4e26;color:#d6b17a;border-radius:6px;padding:2px 8px;cursor:pointer;">✕</button>
   </div>
   <input id="futharkInput" type="text" oninput="renderFutharkTranslit(this.value)" placeholder="Type Old Norse to transliterate into runes..." style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:6px;border:1px solid #6e4e26;background:#160d06;color:#f3dcb8;margin-bottom:8px;font-size:14px;" />
   <div id="futharkOutput" style="min-height:32px;padding:8px 10px;border-radius:6px;background:#1a0f08;border:1px solid #4a3319;color:#ffd996;font-size:22px;letter-spacing:2px;word-break:break-word;margin-bottom:10px;">ᚠᚢᚦᚬᚱᚴ ᚼᚾᛁᛅᛋ ᛏᛒMLᚱ</div>
@@ -1244,7 +830,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
     <div id="bindruneCard" class="card-box" style="display:none;margin-top:8px;">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
     <strong style="color:#e6c088;font-size:15px;">Bindrune Forger (Horizontal Ligature)</strong>
-    <button onclick="openFullScreenView('home')" style="background:transparent;border:1px solid #6e4e26;color:#d6b17a;border-radius:6px;padding:2px 8px;cursor:pointer;">✕</button>
+    <button onclick="setMainView('home')" style="background:transparent;border:1px solid #6e4e26;color:#d6b17a;border-radius:6px;padding:2px 8px;cursor:pointer;">✕</button>
   </div>
   <p style="margin:0 0 8px;padding:6px 8px;border-left:2px solid #8b6331;background:rgba(26,15,8,0.75);color:#c9a673;font-size:12px;line-height:1.4;">Historical Note: This tool does not generate modern mystical or magical sigil-style bindrunes. It writes historically accurate bindrunes (<em>bandrúnir</em>) as horizontal ligatures sharing staves—the way Viking Age carvers genuinely wrote personal names, maker signatures, and space-saving inscriptions on wood, bone, and stone.</p>
   <input id="bindruneInput" type="text" oninput="renderBindruneFromText(this.value)" placeholder="Type Old Norse word or pick runes (e.g. sigr, friðr, þórr)..." style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:6px;border:1px solid #6e4e26;background:#160d06;color:#f3dcb8;margin-bottom:8px;font-size:14px;" />
@@ -1255,145 +841,29 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   </div>
 </div>
 
-<div id="skaldicCard" class="card-box" style="display:none;margin-top:8px;">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <strong style="color:#f4d28c;font-size:15px;">Skáldic Meter &amp; Prosody Scanner</strong>
-    <button type="button" onclick="clearAllCardsToHome()" style="background:none;border:1px solid #5c3f21;color:#d6b87a;border-radius:6px;padding:2px 8px;cursor:pointer;">✕</button>
-  </div>
-  <div style="margin:0 0 10px 0;padding:8px 10px;border-left:2px solid #8a6531;background:rgba(26,19,8,0.7);color:#e6be73;font-size:12px;line-height:1.45;">
-    <strong>Old Norse Rules:</strong> All vowels alliterate with any other vowel (<em>alla raddstafi</em>), while <strong>sk-</strong>, <strong>sp-</strong>, and <strong>st-</strong> alliterate only with themselves. In <em>dróttkvætt</em>, odd lines take 2 alliterating staves (<em>stuðlar</em>) + half-rhyme (<em>skothending</em>), and even lines take 1 head-stave (<em>höfuðstafr</em>) + full rhyme (<em>aðalhending</em>).
-  </div>
-  <div style="display:flex;gap:6px;margin-bottom:8px;">
-    <button id="mDrótt" type="button" onclick="setSkaldicMeter('dróttkvætt')" style="flex:1;padding:7px 4px;border-radius:7px;border:1px solid #d6b87a;background:#3a2310;color:#f4d28c;font-size:12px;font-weight:bold;cursor:pointer;">Dróttkvætt</button>
-    <button id="mForn" type="button" onclick="setSkaldicMeter('fornyrðislag')" style="flex:1;padding:7px 4px;border-radius:7px;border:1px solid #5c3f21;background:#1c1008;color:#d6b87a;font-size:12px;font-weight:bold;cursor:pointer;">Fornyrðislag</button>
-    <button id="mLjóð" type="button" onclick="setSkaldicMeter('ljóðaháttr')" style="flex:1;padding:7px 4px;border-radius:7px;border:1px solid #5c3f21;background:#1c1008;color:#d6b87a;font-size:12px;font-weight:bold;cursor:pointer;">Ljóðaháttr</button>
-  </div>
-  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
-    <button type="button" onclick="loadSkaldicSample('drott')" style="padding:4px 8px;border-radius:6px;border:1px solid #5c3f21;background:#241409;color:#d6b87a;font-size:11px;cursor:pointer;">Sample: Egill (Dróttkvætt)</button>
-    <button type="button" onclick="loadSkaldicSample('forn')" style="padding:4px 8px;border-radius:6px;border:1px solid #5c3f21;background:#241409;color:#d6b87a;font-size:11px;cursor:pointer;">Sample: Vǫluspá (Fornyrðislag)</button>
-    <button type="button" onclick="loadSkaldicSample('ljod')" style="padding:4px 8px;border-radius:6px;border:1px solid #5c3f21;background:#241409;color:#d6b87a;font-size:11px;cursor:pointer;">Sample: Hávamál (Ljóðaháttr)</button>
-  </div>
-  <textarea id="skaldicInput" rows="4" oninput="runSkaldicAnalyzer()" placeholder="Enter Old Norse verse lines..." style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #5c3f21;background:#160c06;color:#f5e6c8;font-size:14px;line-height:1.4;margin-bottom:8px;"></textarea>
-  <div id="skaldicResults" style="display:flex;flex-direction:column;gap:6px;"></div>
-</div>
-
 <div id="helpCard" class="card-box" style="display:none;margin-top:8px;">
-  <div id="helpMenu" style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;color:#f3dcb8;">
-    <div onclick="openHelpTopic('search')" style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:10px 12px;cursor:pointer;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-        <strong style="color:#ffd28d;font-size:14px;">Search</strong>
-        <span style="color:#e8b75a;font-size:12px;">Guide →</span>
-      </div>
-      <div>How to look up Old Norse headwords, English meanings, and use ASCII character shortcuts.</div>
-    </div>
-
-    <div onclick="openHelpTopic('skaldic')" style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:10px 12px;cursor:pointer;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-        <strong style="color:#ffd28d;font-size:14px;">Skáldic Meter</strong>
-        <span style="color:#e8b75a;font-size:12px;">Guide →</span>
-      </div>
-      <div>Rules for dróttkvætt, fornyrðislag, ljóðaháttr, alliteration (stuðlar &amp; höfuðstafr), and hendingar.</div>
-    </div>
-
-    <div onclick="openHelpTopic('grammar')" style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:10px 12px;cursor:pointer;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-        <strong style="color:#ffd28d;font-size:14px;">Grammar</strong>
-        <span style="color:#e8b75a;font-size:12px;">Guide →</span>
-      </div>
-      <div>Guide to Old Norse cases, V2 word order, enclitic definite articles, and umlaut vowel shifts.</div>
-    </div>
-
-    <div onclick="openHelpTopic('futhark')" style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:10px 12px;cursor:pointer;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-        <strong style="color:#ffd28d;font-size:14px;">ᚠ Fuþark</strong>
-        <span style="color:#e8b75a;font-size:12px;">Guide →</span>
-      </div>
-      <div>How Younger Fuþark (16-rune Viking Age alphabet) maps Old Norse sounds and vowels.</div>
-    </div>
-
-    <div onclick="openHelpTopic('bindrunes')" style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:10px 12px;cursor:pointer;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-        <strong style="color:#ffd28d;font-size:14px;">ᛉ Bindrunes</strong>
-        <span style="color:#e8b75a;font-size:12px;">Guide →</span>
-      </div>
-      <div>Historical guidelines for Viking Age stave-sharing bindrunes (bandrúnir).</div>
-    </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong style="color:#e6c088;font-size:15px;">Guide &amp; Help</strong>
+    <button onclick="setMainView('home')" style="background:transparent;border:1px solid #6e4e26;color:#d6b17a;border-radius:6px;padding:2px 8px;cursor:pointer;">✕</button>
   </div>
-
-  <div id="helpTopicView" style="display:none;flex-direction:column;gap:10px;font-size:13px;line-height:1.55;color:#f3dcb8;">
-    <div>
-      <button type="button" onclick="closeHelpTopic()" style="background:#2f1c0c;border:1px solid #6e4d28;color:#e8b75a;border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;">← Back to Help &amp; Guide</button>
-    </div>
-    <div id="helpTopicBody" style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:12px;"></div>
+  <div style="font-size:13px;line-height:1.55;color:#f3dcb8;">
+    <p style="margin:0 0 8px;"><strong>Search:</strong> Look up Old Norse headwords or English meanings. Standard ASCII spellings (like <code>th</code>, <code>dh</code>, <code>ae</code>, <code>oe</code>, <code>o</code>) automatically match Old Norse characters (<code>þ</code>, <code>ð</code>, <code>æ</code>, <code>œ</code>, <code>ǫ</code>).</p>
+    <p style="margin:0 0 8px;"><strong>Grammar:</strong> Paste or type an Old Norse sentence to analyze word forms, parts of speech, cases, and dictionary roots.</p>
+    <p style="margin:0 0 8px;"><strong>ᚠ Fuþark:</strong> Transliterate Old Norse or Latin text into Younger Futhark (16-rune Viking Age alphabet).</p>
+    <p style="margin:0;"><strong>ᛉ Bindrunes:</strong> Forge historically styled horizontal stave-sharing bindrunes from Old Norse words or individual runes.</p>
   </div>
 </div>
-<script>
-var HELP_TOPICS = {
-  search: {
-    title: 'Help & Guide: Search',
-    html: '<div style="color:#ffd28d;font-weight:bold;font-size:15px;margin-bottom:6px;">Searching the Dictionary</div>' +
-          '<p style="margin:0 0 8px;">Type any Old Norse headword, inflected wordform, or English keyword in the search bar.</p>' +
-          '<div style="color:#e8b75a;font-weight:bold;margin-bottom:4px;">ASCII Keyboard Shortcuts:</div>' +
-          '<div>• <code>th</code> → <strong>þ</strong> (þorn)</div>' +
-          '<div>• <code>dh</code> → <strong>ð</strong> (eð)</div>' +
-          '<div>• <code>ae</code> → <strong>æ</strong> · <code>oe</code> → <strong>œ</strong> / <strong>ø</strong></div>' +
-          '<div>• <code>o,</code> or <code>ö</code> → <strong>ǫ</strong> (o-ogonek)</div>' +
-          '<p style="margin:8px 0 0;">Tapping any search result opens its full entry with definitions, etymology, and declension/conjugation tables.</p>'
-  },
-  skaldic: {
-    title: 'Help & Guide: Skáldic Meter',
-    html: '<div style="color:#ffd28d;font-weight:bold;font-size:15px;margin-bottom:6px;">Old Norse Poetic Meters</div>' +
-          '<p style="margin:0 0 8px;"><strong>Dróttkvætt (Court Meter):</strong> 6 syllables and 3 stressed lifts per line. Odd lines contain <em>skothending</em> (half-rhyme: matching consonants, different vowels); even lines contain <em>aðalhending</em> (full rhyme: matching vowel + consonants).</p>' +
-          '<p style="margin:0 0 8px;"><strong>Fornyrðislag (Old Lore Meter):</strong> 4–5 syllables and 2 lifts per half-line, linked across odd/even pairs by alliteration.</p>' +
-          '<p style="margin:0 0 8px;"><strong>Ljóðaháttr (Song Meter):</strong> Paired short lines linked by alliteration, followed by a 3-lift full line with its own internal alliteration.</p>' +
-          '<p style="margin:0 0 8px 0;"><strong>Flyting (Senna / Mannjafnaðr):</strong> Verbal duel meter built on <em>ljóðaháttr</em> (paired 2-lift short lines + self-alliterating 3-lift full line) for sharp insults and wit.</p><p style="margin:0 0 8px 0;"><strong>Gamanvísa (Jesting Verse):</strong> Playful or boastful stanza composed in strict <em>dróttkvætt</em> (6 syllables, <em>skothending</em> / <em>aðalhending</em>), as in King Haraldr harðráði’s <em>gamanvísur</em>.</p><p style="margin:0;"><strong>Alliteration Rules:</strong> Odd lines carry 1–2 <em>stuðlar</em> (props) that alliterate with the <em>höfuðstafr</em> (head-stave, 1st lift of the even line). Any vowel alliterates with any other vowel; <code>sk-</code>, <code>sp-</code>, and <code>st-</code> only alliterate with themselves.</p>'
-  },
-  grammar: {
-    title: 'Help & Guide: Grammar',
-    html: '<div style="color:#ffd28d;font-weight:bold;font-size:15px;margin-bottom:6px;">Old Norse Grammar Basics</div>' +
-          '<p style="margin:0 0 8px;"><strong>Four Cases:</strong> <em>Nominative</em> (subject), <em>Accusative</em> (direct object), <em>Dative</em> (indirect object / instrument), and <em>Genitive</em> (possession).</p>' +
-          '<p style="margin:0 0 8px;"><strong>Enclitic Definite Article:</strong> "The" attaches to the end of the noun (<em>hrafn</em> → <em>hrafninn</em> "the raven", <em>hrafnarnir</em> "the ravens").</p>' +
-          '<p style="margin:0;"><strong>Umlaut Mutations:</strong> Suffixes trigger stem vowel shifts—<em>U-umlaut</em> shifts <code>a → ǫ</code> (<em>land → lǫnd</em>), while <em>I-umlaut</em> fronts back vowels (<em>maðr → menn</em>, <em>fara → ferr</em>).</p><div style="color:#f4d28c;font-weight:bold;font-size:15px;margin:14px 0 6px;">Composition Modes: Standard Comp vs. Skáldic Comp</div><p style="margin:0 0 8px;"><strong>Standard Comp (Prose &amp; Normalized Old Norse):</strong> Evaluates standard Old Norse prose syntax, contiguous noun phrases, and strict preposition case government.</p><p style="margin:0;"><strong>Skáldic Comp (Poetry &amp; Meter-Driven Verse):</strong> Relaxes linear word-order rules to allow poetic syntax—such as split noun phrases (<em>stælt</em>), displaced modifiers, and interwoven clauses—while <strong>still enforcing case, number, and gender agreement</strong> (the inflectional glue that kept scrambled skáldic lines intelligible rather than gibberish).</p>'
-  },
-  futhark: {
-    title: 'Help & Guide: Fuþark',
-    html: '<div style="color:#ffd28d;font-weight:bold;font-size:15px;margin-bottom:6px;">Younger Fuþark (16-Rune Alphabet)</div>' +
-          '<p style="margin:0 0 8px;">During the Viking Age, the 24-rune Elder Fuþark streamlined into the 16-rune <strong>Younger Fuþark</strong> (ᚠ ᚢ ᚦ ᚬ ᚱ ᚴ ᚼ ᚾ ᛁ ᛅ ᛋ ᛏ ᛒ ᛘ ᛚ ᛦ).</p>' +
-          '<p style="margin:0 0 8px;"><strong>Sound Mergers:</strong> Single runes represent multiple Old Norse phonemes—for example, <strong>ᚢ</strong> covers <em>u, ú, o, ó, y, ý, v, w</em>; <strong>ᛁ</strong> covers <em>i, í, e, é, j</em>; and <strong>ᚴ</strong> covers <em>k, g</em>.</p>' +
-          '<p style="margin:0;"><strong>Double Letters:</strong> Viking Age inscriptions never double identical runes (<em>hann</em> is carved <strong>ᚼᛅᚾ</strong>, not ᚼᛅᚾᚾ).</p>'
-  },
-  bindrunes: {
-    title: 'Help & Guide: Bindrunes',
-    html: '<div style="color:#ffd28d;font-weight:bold;font-size:15px;margin-bottom:6px;">Historical Bindrunes (Bandrúnir)</div>' +
-          '<p style="margin:0 0 8px;">In historical Viking Age inscriptions, <strong>bindrunes</strong> (<em>bandrúnir</em>) are practical ligatures where adjacent runes share a vertical stave (<em>staf</em>) to save space on stone, wood, bone, iron, steel, bronze, silver, and gold.</p>' +
-          '<p style="margin:0;">Enter an Old Norse word or select individual runes to preview historically styled stave-sharing ligatures.</p>'
-  }
-};
-function openHelpTopic(key) {
-  var t = HELP_TOPICS[key];
-  if (!t) return;
-  document.getElementById('fsTitle').textContent = t.title;
-  document.getElementById('helpMenu').style.display = 'none';
-  document.getElementById('helpTopicBody').innerHTML = t.html;
-  document.getElementById('helpTopicView').style.display = 'flex';
-}
-function closeHelpTopic() {
-  document.getElementById('fsTitle').textContent = 'Help & Guide';
-  document.getElementById('helpTopicView').style.display = 'none';
-  document.getElementById('helpMenu').style.display = 'flex';
-}
-</script>
-<div id="listCard" class="card-box" style="display:none;flex:1;min-height:0;overflow-y:auto;"></div>
-    <div id="detailCard" class="card-box" style="display:none;flex:1;min-height:0;overflow-y:auto;"></div>
+<div id="listCard" class="card-box" style="display:none"></div>
+    <div id="detailCard" class="card-box" style="display:none"></div>
   </div>
   
 </div>
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
-<script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1796919130"></script>
+<script src="on_grammar_data.js?v=72"></script>
+  <script src="app.js?v=1796936933"></script>
 <script>
-var YOUNGER_RUNES = [
+const YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
   ['ᚦ','ᚦ','þurs','þ / ð'], ['ᚬ','ᚭ','óss','ą / o / ó (nasal)'],
   ['ᚱ','ᚱ','reið','r'], ['ᚴ','ᚴ','kaun','k / g'],
@@ -1406,17 +876,17 @@ var YOUNGER_RUNES = [
 YOUNGER_RUNES[13] = ['M','ᛙ','maðr','m'];
 
 function toYoungerFuthark(txt) {
-  var s = (txt || '').toLowerCase()
+  const s = (txt || '').toLowerCase()
     .replace(/ng/g, 'ᚴ').replace(/nk/g, 'ᚴ')
     .replace(/ey|au|ei/g, m => m === 'ei' ? 'ᛅᛁ' : 'ᛅᚢ');
-  var map = {
+  const map = {
     'f':'ᚠ','v':'ᚠ','u':'ᚢ','ú':'ᚢ','o':'ᚢ','ó':'ᚢ','y':'ᚢ','ý':'ᚢ','ø':'ᚢ','œ':'ᚢ','w':'ᚢ',
     'þ':'ᚦ','ð':'ᚦ','ą':'ᚬ','r':'ᚱ','ʀ':'ᛦ','k':'ᚴ','g':'ᚴ','c':'ᚴ','q':'ᚴ',
     'h':'ᚼ','n':'ᚾ','i':'ᛁ','í':'ᛁ','e':'ᛁ','é':'ᛁ','j':'ᛁ',
     'a':'ᛅ','á':'ᛅ','æ':'ᛅ','ǣ':'ᛅ','ǫ':'ᛅ','ö':'ᛅ',
     's':'ᛋ','z':'ᛋ','t':'ᛏ','d':'ᛏ','b':'ᛒ','p':'ᛒ','m':'M','l':'ᛚ'
   };
-  var out = '';
+  let out = '';
   for (const ch of s) {
     if (ch === ' ') out += ' ᛬ ';
     else if (map[ch]) out += map[ch];
@@ -1426,250 +896,107 @@ function toYoungerFuthark(txt) {
 }
 
 function renderFutharkTranslit(val) {
-  var el = document.getElementById('futharkOutput');
+  const el = document.getElementById('futharkOutput');
   if (!el) return;
   el.textContent = val && val.trim() ? toYoungerFuthark(val) : 'ᚠᚢᚦᚬᚱᚴ ᚼᚾᛁᛅᛋ ᛏᛒMᛚᛦ'.replace(/M/g, '\u16D8');
 }
 
 
-
-function enableBifrostGlow() {
-  window._bifrostUpdatePending = true;
-  var b = document.getElementById('bifrostGridBtn');
-  if (b) b.classList.add('update-ready');
-}
-function disableBifrostGlow() {
-  window._bifrostUpdatePending = false;
-  var b = document.getElementById('bifrostGridBtn');
-  if (b) b.classList.remove('update-ready');
-}
-if (window._bifrostUpdatePending) enableBifrostGlow();
-
-window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796919130'];
-
-async function getBifrostStamp(url) {
-  try {
-    var res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
-    return (res.headers.get('etag') || '') + '|' + (res.headers.get('last-modified') || '');
-  } catch (e) {
-    return '';
-  }
-}
-
-async function checkBifrostUpdates() {
-  var found = false;
-  if ('serviceWorker' in navigator) {
-    try {
-      var regs = await navigator.serviceWorker.getRegistrations();
-      for (const r of regs) {
-        if (r.waiting) found = true;
-        r.update().catch(() => {});
-      }
-    } catch (e) {}
-  }
-  for (const url of window._bifrostTracked) {
-    var stamp = await getBifrostStamp(url);
-    if (!stamp) continue;
-    if (!window._bifrostBaseline[url]) {
-      window._bifrostBaseline[url] = stamp;
-    } else if (window._bifrostBaseline[url] !== stamp) {
-      found = true;
-    }
-  }
-  if (found) enableBifrostGlow();
-  return found;
-}
-
-(function initBifrostWatcher() {
-  window.addEventListener('load', () => setTimeout(checkBifrostUpdates, 1500));
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') checkBifrostUpdates();
-  });
-  setInterval(checkBifrostUpdates, 60000);
-})();
-
 async function triggerBifrostUpdate() {
-  var t = document.getElementById('toast');
-  var showToast = (msg) => {
-    if (!t) return;
-    t.textContent = msg;
+  const t = document.getElementById('toast');
+  if (t) {
+    t.textContent = 'Crossing Bifröst… updating to latest version';
     t.style.display = 'block';
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
-  };
-
-  showToast('Crossing Bifrǫst… checking for updates');
-
+  }
   try {
-    // 1. Clear cached UI/app-shell entries without reloading
     if ('caches' in window) {
-      var keys = await caches.keys();
+      const keys = await caches.keys();
       await Promise.all(keys.map(k => caches.delete(k)));
     }
     if ('serviceWorker' in navigator) {
-      var regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(r => r.update().catch(() => {})));
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update()));
     }
-
-    // 2. Fetch fresh index.html and app.js?v=1796919130 in background
-    var [htmlRes, jsRes] = await Promise.all([
-      fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1796919130&t=' + Date.now(), { cache: 'no-store' })
-    ]);
-
-    if (htmlRes.ok) {
-      var freshHtml = await htmlRes.text();
-      var doc = new DOMParser().parseFromString(freshHtml, 'text/html');
-
-      // Hot-swap body content & inline scripts in place (zero page reload)
-      if (doc.body) {
-        var inlineScripts = Array.from(doc.body.querySelectorAll('script')).map(s => s.textContent);
-        doc.body.querySelectorAll('script').forEach(s => s.remove());
-        document.body.innerHTML = doc.body.innerHTML;
-
-        for (const code of inlineScripts) {
-          if (code && code.trim()) {
-            var s = document.createElement('script');
-            s.textContent = code;
-            document.body.appendChild(s);
-          }
-        }
-      }
-    }
-
-    if (jsRes.ok) {
-      disableBifrostGlow();
-      showToast('Bifrost crossed — reloading...');
-      setTimeout(function() { window.location.reload(); }, 400);
-      return;
-    }
-
-    // 3. Refresh baseline stamps and turn off glow
-    for (const url of window._bifrostTracked) {
-      var stamp = await getBifrostStamp(url);
-      if (stamp) window._bifrostBaseline[url] = stamp;
-    }
-    disableBifrostGlow();
-    showToast('Bifrǫst crossed — updated without reload!');
-  } catch (e) {
-    showToast('Update check failed — check connection');
-  }
+  } catch (e) {}
+  setTimeout(() => {
+    window.location.href = window.location.pathname + '?bifrost=' + Date.now();
+  }, 350);
 }
 
 
-window.addEventListener('load', () => {
-  var wrapDisplayFn = (fnName) => {
-    if (typeof window[fnName] === 'function' && !window[fnName]._wrapped) {
-      var orig = window[fnName];
-      window[fnName] = function() {
-        var ao = document.getElementById('carvedAlphaOverlay');
-        if (ao) ao.style.display = 'none';
-        var ma = document.getElementById('mainArea');
-        if (ma) {
-          ma.style.background = 'rgba(18, 10, 5, 0.96)';
-          ma.style.border = '1.5px solid #7d562b';
-          ma.style.borderRadius = '12px';
-          ma.style.padding = '10px';
-    ma.style.marginTop = '-10px';
-          ma.style.boxSizing = 'border-box';
-        }
-        return orig.apply(this, arguments);
-      };
-      window[fnName]._wrapped = true;
-    }
-  };
-  wrapDisplayFn('renderList');
-  wrapDisplayFn('openEntry');
-});
-
 function openCarvedLetter(letter) {
-  if (typeof openFullScreenView === 'function') openFullScreenView('letter', 'Words starting with "' + letter + '"');
-  var lc = document.getElementById('listCard');
-  var sb = document.getElementById('searchBox');
-  if (lc) {
-    lc.style.display = 'block';
-    lc.innerHTML = '<div style="color:#e6c088;padding:14px;text-align:center;">Searching for "' + letter + '"…</div>';
-  }
-  if (sb) {
-    sb.value = letter;
-    sb.dispatchEvent(new Event('input'));
-  }
+  setMainView('letter');
+  const lc = document.getElementById('listCard');
+  if (lc) lc.style.setProperty('display', 'block', 'important');
+  if (typeof filterByLetter === 'function') filterByLetter(letter);
 }
 
 function setMainView(view) {
-  var sd = document.getElementById('searchBarDrawer');
-  var lc = document.getElementById('listCard');
-  var dc = document.getElementById('detailCard');
-  var fc = document.getElementById('futharkCard');
-  var bc = document.getElementById('bindruneCard');
-  var hc = document.getElementById('helpCard');
-  var hb = document.getElementById('homeBtn');
-  var sb = document.getElementById('searchBox');
-  var ma = document.getElementById('mainArea');
+  const sd = document.getElementById('searchBarDrawer');
+  const lc = document.getElementById('listCard');
+  const dc = document.getElementById('detailCard');
+  const fc = document.getElementById('futharkCard');
+  const bc = document.getElementById('bindruneCard');
+  const hc = document.getElementById('helpCard');
+  const hb = document.getElementById('homeBtn');
+  const sb = document.getElementById('searchBox');
+  const ma = document.getElementById('mainArea');
 
   // Hide all sub-page panels first
   if (sd) sd.style.display = 'none';
-  if (fc) fc.style.display = 'none';
-  if (bc) bc.style.display = 'none';
-  if (hc) hc.style.display = 'none';
+  if (fc) fc.style.setProperty('display', 'none', 'important');
+  if (bc) bc.style.setProperty('display', 'none', 'important');
+  if (hc) hc.style.setProperty('display', 'none', 'important');
 
-  var rt = document.getElementById('root');
   if (view === 'home') {
-    if (rt) rt.classList.remove('open');
-    if (rt) rt.classList.remove('open');
-    if (lc) lc.style.display = 'none';
-    if (dc) dc.style.display = 'none';
-    if (hb) hb.style.display = 'none';
-    var ao = document.getElementById('carvedAlphaOverlay'); if (ao) ao.style.display = 'flex';
+    if (lc) lc.style.setProperty('display', 'none', 'important');
+    if (dc) dc.style.setProperty('display', 'none', 'important');
+    if (hb) hb.style.setProperty('display', 'none', 'important');
+    const ao = document.getElementById('carvedAlphaOverlay'); if (ao) ao.style.display = 'flex';
     if (ma) {
       ma.style.background = 'transparent';
       ma.style.border = 'none';
       ma.style.padding = '';
-      ma.style.marginTop = '';
     }
     return;
   }
 
-  var aoHide = document.getElementById('carvedAlphaOverlay'); if (aoHide) aoHide.style.display = 'none';
-  if (rt) rt.classList.add('open');
-  if (rt) rt.classList.add('open');
+  const aoHide = document.getElementById('carvedAlphaOverlay'); if (aoHide) aoHide.style.display = 'none';
   // Sub-page mode: solid dark wood backdrop over the carved alphabet grid
   if (ma) {
     ma.style.background = 'rgba(18, 10, 5, 0.96)';
     ma.style.border = '1.5px solid #7d562b';
     ma.style.borderRadius = '12px';
-    ma.style.padding = '10px';
-    ma.style.marginTop = '-10px';
+    ma.style.padding = '12px';
     ma.style.boxSizing = 'border-box';
   }
 
   if (view === 'search') {
-    if (lc) lc.style.display = 'none';
-    if (dc) dc.style.display = 'none';
+    if (lc) lc.style.setProperty('display', 'none', 'important');
+    if (dc) dc.style.setProperty('display', 'none', 'important');
     if (sd) sd.style.display = 'flex';
-      if (sb) setTimeout(() => {var fb=document.getElementById("futharkCard");if(sb.value.trim()&&fb){var lc=document.getElementById("listCard"),st=document.getElementById("subStatus");if(st&&st.parentElement!==fb)fb.appendChild(st);if(lc){if(lc.parentElement!==fb)fb.appendChild(lc);lc.style.display="block";}}if(document.activeElement!==sb)sb.focus();}, 40);
+    if (sb) setTimeout(() => sb.focus(), 40);
   } else if (view === 'grammar') {
-    if (lc) lc.style.display = 'none';
-    if (dc) dc.style.display = 'block';
+    if (lc) lc.style.setProperty('display', 'none', 'important');
+    if (dc) dc.style.setProperty('display', 'block', 'important');
   } else if (view === 'futhark') {
-    if (lc) lc.style.display = 'none';
-    if (dc) dc.style.display = 'none';
-    if (fc) fc.style.display = 'block';
+    if (lc) lc.style.setProperty('display', 'none', 'important');
+    if (dc) dc.style.setProperty('display', 'none', 'important');
+    if (fc) fc.style.setProperty('display', 'block', 'important');
   } else if (view === 'bindrune') {
-    if (lc) lc.style.display = 'none';
-    if (dc) dc.style.display = 'none';
-    if (bc) bc.style.display = 'block';
+    if (lc) lc.style.setProperty('display', 'none', 'important');
+    if (dc) dc.style.setProperty('display', 'none', 'important');
+    if (bc) bc.style.setProperty('display', 'block', 'important');
   } else if (view === 'help') {
-    if (lc) lc.style.display = 'none';
-    if (dc) dc.style.display = 'none';
-    if (hc) hc.style.display = 'block';
+    if (lc) lc.style.setProperty('display', 'none', 'important');
+    if (dc) dc.style.setProperty('display', 'none', 'important');
+    if (hc) hc.style.setProperty('display', 'block', 'important');
   }
 }
 
 function toggleSearchBar(force) {
-  var sd = document.getElementById('searchBarDrawer');
-  var isOpen = sd && sd.style.display !== 'none';
+  const sd = document.getElementById('searchBarDrawer');
+  const isOpen = sd && sd.style.display !== 'none';
   if (force === false || (force === undefined && isOpen)) {
     setMainView('home');
   } else {
@@ -1678,25 +1005,25 @@ function toggleSearchBar(force) {
 }
 
 function toggleHelpCard() {
-  var hc = document.getElementById('helpCard');
-  var isOpen = hc && hc.style.display !== 'none';
+  const hc = document.getElementById('helpCard');
+  const isOpen = hc && hc.style.display !== 'none';
   setMainView(isOpen ? 'home' : 'help');
 }function closeRuneCards() { setMainView('home'); }
 document.addEventListener('click', e => {
-  var btn = e.target && e.target.closest ? e.target.closest('button') : e.target;
+  const btn = e.target && e.target.closest ? e.target.closest('button') : e.target;
   if (!btn) return;
   if (btn.id === 'grammarBtn') setMainView('grammar');
   else if (btn.id === 'homeBtn') setMainView('home');
 }, true);
 function toggleYoungerFuthark() {
-  var card = document.getElementById('futharkCard');
-  var grid = document.getElementById('futharkGrid');
+  const card = document.getElementById('futharkCard');
+  const grid = document.getElementById('futharkGrid');
   if (!card) return;
-  var open = card.style.display === 'none';
+  const open = card.style.display === 'none';
   if (!open) { setMainView('home'); return; }
-  if(!card.closest('#fullscreenPage'))setMainView(card.id === 'futharkCard' ? 'futhark' : 'bindrune');
+  setMainView(card.id === 'futharkCard' ? 'futhark' : 'bindrune');
   if (open && grid && !grid.children.length) {
-    var runes = [
+    const runes = [
       ['\u16A0','\u16A1','fé','f, v'], ['\u16A2','\u16A2','úr','u, o, y, ø'],
       ['\u16A6','\u16A6','þurs','þ, ð'], ['\u16AC','\u16AD','óss','ą, o'],
       ['\u16B1','\u16B1','reið','r'], ['\u16B4','\u16B4','kaun','k, g'],
@@ -1718,7 +1045,7 @@ function toggleYoungerFuthark() {
   }
 }
 
-var H_RUNES = {
+const H_RUNES = {
   '\u16A0': { hasStave: true,  w: 26, segs: [[0,58, 22,22], [0,88, 22,52]] },
   '\u16A2': { hasStave: true,  w: 26, segs: [[0,22, 22,42], [22,42, 22,88]] },
   '\u16A6': { hasStave: true,  w: 26, segs: [[0,36, 22,55], [22,55, 0,74]] },
@@ -1736,41 +1063,35 @@ var H_RUNES = {
   '\u16DA': { hasStave: true,  w: 26, segs: [[0,22, 22,48]] },
   '\u16E6': { hasStave: true,  w: 30, segs: [[0,55, -14,82], [0,55, 14,82]] }
 };
-var RUNE_BRANCHES = H_RUNES;
+const RUNE_BRANCHES = H_RUNES;
 
-var activeBindRunes = ['\u16CF', '\u16A2', '\u16B1'];
+let activeBindRunes = ['\u16CF', '\u16A2', '\u16B1'];
 
 function drawBindrune(runes) {
-  var svg = document.getElementById('bindruneSvg');
-  var cap = document.getElementById('bindruneCaption');
+  const svg = document.getElementById('bindruneSvg');
+  const cap = document.getElementById('bindruneCaption');
   if (!svg) return;
-  var list = runes.filter(r => r in H_RUNES);
+  const list = runes.filter(r => r in H_RUNES);
   if (!list.length) {
     svg.innerHTML = '';
     if (cap) cap.textContent = 'Select runes or type an Old Norse word';
     return;
   }
-  var items = [];
-  var x = 24;
+  const items = [];
+  let x = 24;
   for (let i = 0; i < list.length; i++) {
-    var r = list[i];
-    var def = H_RUNES[r];
-    var prev = i > 0 ? H_RUNES[list[i - 1]] : null;
+    const r = list[i];
+    const def = H_RUNES[r];
+    const prev = i > 0 ? H_RUNES[list[i - 1]] : null;
     // Fuse adjacent stave-bearing runes onto the shared vertical stave when branches don't collide
-    if (i > 0 && prev) {
-      var prevXs = prev.segs.flat().filter((_, idx) => idx % 2 === 0);
-      var currXs = def.segs.flat().filter((_, idx) => idx % 2 === 0);
-      var prevRight = Math.max(0, ...prevXs);
-      var currLeft  = Math.min(0, ...currXs);
-      // Hook prev's rightmost point directly to curr's leftmost point with zero whitespace gap
-      x += (prevRight - currLeft);
-    }
+    const shareStave = prev && def.hasStave && prev.hasStave && prev.segs.every(s => s[0] <= 0 && s[2] <= 0);
+    if (i > 0 && !shareStave) x += prev.w;
     items.push({ x, def });
   }
-  var totalW = Math.max(120, x + items[items.length - 1].def.w + 18);
+  const totalW = Math.max(120, x + items[items.length - 1].def.w + 18);
   svg.setAttribute('viewBox', `0 0 ${totalW} 110`);
-  var out = '';
-  var drawnStaves = new Set();
+  let out = '';
+  const drawnStaves = new Set();
   for (const it of items) {
     if (it.def.hasStave && !drawnStaves.has(it.x)) {
       drawnStaves.add(it.x);
@@ -1789,32 +1110,38 @@ function renderBindruneFromText(val) {
     drawBindrune(activeBindRunes);
     return;
   }
-  var runes = [...toYoungerFuthark(val)].filter(ch => ch in RUNE_BRANCHES);
+  const runes = [...toYoungerFuthark(val)].filter(ch => ch in RUNE_BRANCHES);
   activeBindRunes = runes;
   drawBindrune(runes);
 }
 
 function toggleBindRuneChip(r) {
-  var idx = activeBindRunes.indexOf(r);
+  const idx = activeBindRunes.indexOf(r);
   if (idx >= 0) activeBindRunes.splice(idx, 1);
   else activeBindRunes.push(r);
-  var inp = document.getElementById('bindruneInput');
+  const inp = document.getElementById('bindruneInput');
   if (inp) inp.value = activeBindRunes.join('');
   drawBindrune(activeBindRunes);
 }
 
 
-
+function toggleHelpCard() {
+  const hc = document.getElementById('helpCard');
+  if (!hc) return;
+  const open = hc.style.display === 'none';
+  if (typeof closeRuneCards === 'function') closeRuneCards();
+  hc.style.display = open ? 'block' : 'none';
+}
 
 function toggleBindrune() {
-  var card = document.getElementById('bindruneCard');
-  var yf = document.getElementById('futharkCard');
-  var bar = document.getElementById('bindruneChipBar');
+  const card = document.getElementById('bindruneCard');
+  const yf = document.getElementById('futharkCard');
+  const bar = document.getElementById('bindruneChipBar');
   if (!card) return;
   if (yf) yf.style.display = 'none';
-  var open = card.style.display === 'none';
+  const open = card.style.display === 'none';
   if (!open) { setMainView('home'); return; }
-  if(!card.closest('#fullscreenPage'))setMainView(card.id === 'futharkCard' ? 'futhark' : 'bindrune');
+  setMainView(card.id === 'futharkCard' ? 'futhark' : 'bindrune');
   if (open) {
     if (bar && !bar.children.length) {
       bar.innerHTML = Object.keys(RUNE_BRANCHES).map(r =>
@@ -1826,423 +1153,5 @@ function toggleBindrune() {
 }
 
 </script>
-<script>window.openFullScreenView=function(v,t){var fs=document.getElementById("fullScreenPage"),fb=document.getElementById("fsBody"),ft=document.getElementById("fsTitle"),ma=document.getElementById("mainArea"),ao=document.getElementById("carvedAlphaOverlay"),rt=document.getElementById("root"),hv=document.getElementById("homeVersionFooter"),hs=document.getElementById("homeStatsBanner"),ids=["searchBarDrawer","subStatus","futharkCard","bindruneCard","helpCard","listCard","detailCard"];if(v==="home"){if(fs)var _ov=document.getElementById("cleanSearchOverlay");if(_ov){_ov.classList.remove("open");_ov.setAttribute("aria-hidden","true");}fs.classList.remove("active");if(rt)rt.style.display="";if(ma)ma.style.display="none";if(ao)ao.style.display="flex";if(hv)hv.style.display="block";if(hs)hs.style.display="block";document.body.style.backgroundImage="";ids.forEach(function(id){var e=document.getElementById(id);if(e){e.style.display="none";if(ma&&e.parentElement!==ma)ma.appendChild(e)}});var sb=document.getElementById("searchBox");if(sb&&!document.body.classList.contains("active"))sb.value="";return}if(fb)ids.forEach(function(id){var e=document.getElementById(id);if(e&&e.parentElement!==fb)fb.appendChild(e)});var m={search:"Search Dictionary",grammar:"Grammar",futhark:"Younger Fuþark",bindrune:"Bindrunes",help:"Help & Guide",letter:t||"Dictionary Entries",entry:t||"Dictionary Entry"};if(ft)ft.textContent=t||m[v]||"Old Norse";["searchBarDrawer","subStatus","futharkCard","bindruneCard","helpCard","listCard","detailCard"].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none"});if(v==="search"){var ov=document.getElementById("cleanSearchOverlay");if(ov){ov.classList.add("open");ov.setAttribute("aria-hidden","false");}var inp=document.getElementById("cleanSearchInput");if(inp)setTimeout(function(){inp.focus();},50);var sd=document.getElementById("searchBarDrawer"),sb=document.getElementById("searchBox"),lc=document.getElementById("listCard"),st=document.getElementById("subStatus");if(sd)sd.style.display="flex";if(st){fb.appendChild(st);st.style.display="";}if(lc){fb.appendChild(lc);lc.style.display=(sb&&sb.value.trim())?"block":"none";}if(sb)setTimeout(()=>sb.focus(),40);}else if(v==="grammar"){if(typeof openGrammarTool==="function")openGrammarTool();var dc=document.getElementById("detailCard");if(dc)dc.style.display="block"}else if(v==="futhark"){var _fc=document.getElementById("futharkCard");if(_fc&&_fc.parentElement!==fb)fb.appendChild(_fc);var fc=document.getElementById("futharkCard"),fg=document.getElementById("futharkGrid");if(fc){fc.style.display="none";if(typeof toggleYoungerFuthark==="function")toggleYoungerFuthark();fc.style.display="flex";fc.style.flexDirection="column";}if(fg){fg.style.marginTop="auto";fg.style.paddingTop="12px";}}else if(v==="skaldic"){var sc=document.getElementById("skaldicCard");if(sc){fb.appendChild(sc);sc.style.display="flex";sc.style.flexDirection="column";var si=document.getElementById("skaldicInput");if(si&&!si.value.trim()&&typeof loadSkaldicSample==="function")loadSkaldicSample("drott");}}else if(v==="bindrune"){var bc=document.getElementById("bindruneCard");if(bc){bc.style.display="none";if(typeof toggleBindrune==="function")toggleBindrune();bc.style.display="block";}}else if(v==="help"){var hc=document.getElementById("helpCard");if(hc)hc.style.display="block"}else if(v==="letter"){var lc=document.getElementById("listCard"),st=document.getElementById("subStatus");if(lc)lc.style.display="block";if(st&&st.textContent.trim())st.style.display="block"}else if(v==="entry"){var dc=document.getElementById("detailCard");if(dc)dc.style.display="block"}if(ao)ao.style.display="none";if(hv)hv.style.display="none";if(hs)hs.style.display="none";if(rt)rt.style.display="none";document.body.style.backgroundImage="none";document.body.style.backgroundColor="#140b05";if(fs)fs.classList.add("active")};</script>
-<script>
-(function bindTopNavFullScreen() {
-  var map = [
-    ['topHomeBtn', 'translate'],
-    ['searchToggleBtn', 'search'],
-    ['youngerFutharkBtn', 'futhark'],
-    ['grammarBtn', 'grammar'],
-    ['youngerFutharkBtn', 'futhark'],
-    ['bindruneBtn', 'bindrune'],
-    ['helpBtn', 'help'],
-    ['topMedBtn', 'skaldic']
-  ];
-  map.forEach(([id, view]) => {
-    var btn = document.getElementById(id);
-    if (btn) {
-      btn.removeAttribute('onclick');
-      btn.onclick = function(e) {
-        if (e) e.preventDefault();
-        if (typeof openFullScreenView === 'function') openFullScreenView(view);
-      };
-    }
-  });
-})();
-</script>
-<script>
-(function(){
-  window._futharkBranch = "lb";
-  var R16 = [
-    ["\u16A0","\u16A1","fé","f, v"],["\u16A2","\u16A3","úr","u, o, y, ø"],
-    ["\u16A6","\u16A7","þurs","þ, ð"],["\u16AC","\u16AD","óss","ą, o"],
-    ["\u16B1","\u16B1","reið","r"],["\u16B4","\u16B5","kaun","k, g"],
-    ["\u16BC","\u16BD","hagall","h"],["\u16BE","\u16BF","nauðr","n"],
-    ["\u16C1","\u16C1","íss","i, e, j"],["\u16C5","\u16C6","ár","a, æ, ǫ"],
-    ["\u16CB","\u16CC","sól","s"],["\u16CF","\u16D0","týr","t, d"],
-    ["\u16D2","\u16D3","bjarkan","b, p"],["\u16D8","\u16D9","maðr","m"],
-    ["\u16DA","\u16DA","lǫgr","l"],["\u16E6","\u16E7","ýr","ʀ"]
-  ];
-  window.renderFutharkGridCards = function(){
-    var g = document.getElementById("futharkGrid");
-    if (!g) return;
-    if (!document.getElementById("futharkBranchBar")) {
-      var bar = document.createElement("div");
-      bar.id = "futharkBranchBar";
-      bar.style.cssText = "display:flex;gap:8px;margin-top:auto;padding-top:12px;margin-bottom:8px;";
-      bar.innerHTML = "<button type=\"button\" id=\"toggleLongBranch\" onclick=\"setFutharkBranch('lb')\" style=\"flex:1;padding:8px 10px;border-radius:8px;border:1.5px solid #b88446;background:#3a2210;color:#ffe2b0;font-weight:bold;font-size:13px;cursor:pointer;\">Long-Branch</button><button type=\"button\" id=\"toggleShortTwig\" onclick=\"setFutharkBranch('st')\" style=\"flex:1;padding:8px 10px;border-radius:8px;border:1.5px solid #4a3319;background:#1c1008;color:#a8875a;font-weight:bold;font-size:13px;cursor:pointer;\">Short-Twig</button>";
-      g.parentNode.insertBefore(bar, g);
-      g.style.marginTop = "0";
-      g.style.paddingTop = "0";
-    }
-    var isS = window._futharkBranch === "st";
-    g.innerHTML = R16.map(function(x){
-      var p = isS ? x[1] : x[0], q = isS ? x[0] : x[1];
-      return "<button type=\"button\" onclick=\"insertFutharkRune('"+p+"')\" style=\"width:100%;background:#1c1008;border:1px solid #5c3f21;border-radius:6px;padding:6px 4px;text-align:center;cursor:pointer;font-family:inherit;\"><div style=\"font-size:20px;color:#ffd096;\">"+p+" <span style=\"font-size:15px;color:#b8925a;\">"+q+"</span></div><div style=\"color:#e6c088;font-weight:700;\">"+x[2]+"</div><div style=\"color:#a8895c;font-size:11px;\">"+x[3]+"</div></button>";
-    }).join("") + (rows.length > 400 ? `<div style="text-align:center;padding:12px;color:#8c8468;font-size:12px;">Showing first 400 of ${rows.length.toLocaleString()} entries</div>` : "");
-  };
-  window.toYoungerFuthark = function(t){
-    var s = (t||"").toLowerCase().replace(/ng|nk/g,"\u16B4").replace(/ey|au|ei/g,function(m){return m==="au"?"\u16A2":"\u16C1"});
-    var lb = {f:"\u16A0",v:"\u16A0",u:"\u16A2",ú:"\u16A2",o:"\u16A2",ó:"\u16A2",y:"\u16A2",ý:"\u16A2",ø:"\u16A2",œ:"\u16A2",ǫ:"\u16AC",þ:"\u16A6",ð:"\u16A6",ą:"\u16AC",r:"\u16B1",ʀ:"\u16E6",k:"\u16B4",g:"\u16B4",q:"\u16B4",c:"\u16B4",h:"\u16BC",n:"\u16BE",i:"\u16C1",í:"\u16C1",e:"\u16C1",é:"\u16C1",j:"\u16C1",a:"\u16C5",á:"\u16C5",æ:"\u16C5",s:"\u16CB",z:"\u16CB",t:"\u16CF",d:"\u16CF",b:"\u16D2",p:"\u16D2",m:"\u16D8",l:"\u16DA"};
-    var st = {f:"\u16A0",v:"\u16A0",u:"\u16A2",ú:"\u16A2",o:"\u16A2",ó:"\u16A2",y:"\u16A2",ý:"\u16A2",ø:"\u16A2",œ:"\u16A2",ǫ:"\u16AD",þ:"\u16A6",ð:"\u16A6",ą:"\u16AD",r:"\u16B1",ʀ:"\u16E7",k:"\u16B4",g:"\u16B4",q:"\u16B4",c:"\u16B4",h:"\u16BD",n:"\u16BF",i:"\u16C1",í:"\u16C1",e:"\u16C1",é:"\u16C1",j:"\u16C1",a:"\u16C6",á:"\u16C6",æ:"\u16C6",s:"\u16CC",z:"\u16CC",t:"\u16D0",d:"\u16D0",b:"\u16D3",p:"\u16D3",m:"\u16D9",l:"\u16DA"};
-    var m = window._futharkBranch === "st" ? st : lb, o = "";
-    for (const c of s) o += c === " " ? " · " : (m[c] || c);
-    return o;
-  };
-  window.renderFutharkTranslit = function(val){
-    var el = document.getElementById("futharkOutput");
-    if (!el) return;
-    if (!val || !val.trim()) {
-      el.textContent = window._futharkBranch === "st" ? "\u16A0\u16A2\u16A6\u16AD\u16B1\u16B4 \u16BD\u16BF\u16C1\u16C6\u16CC \u16D0\u16D3\u16D9\u16DA\u16E7" : "\u16A0\u16A2\u16A6\u16AC\u16B1\u16B4 \u16BC\u16BE\u16C1\u16C5\u16CB \u16CF\u16D2\u16D8\u16DA\u16E6";
-      return;
-    }
-    el.textContent = /[\u16A0-\u16EA]/.test(val) ? fromYoungerFuthark(val) : toYoungerFuthark(val);
-  };
-  window.setFutharkBranch = function(br){
-    window._futharkBranch = br === "st" ? "st" : "lb";
-    var l = document.getElementById("toggleLongBranch"), s = document.getElementById("toggleShortTwig");
-    if (l && s) {
-      var isS = window._futharkBranch === "st";
-      l.style.borderColor = isS ? "#4a3319" : "#b88446"; l.style.background = isS ? "#1c1008" : "#3a2210"; l.style.color = isS ? "#a8875a" : "#ffe2b0";
-      s.style.borderColor = isS ? "#b88446" : "#4a3319"; s.style.background = isS ? "#3a2210" : "#1c1008"; s.style.color = isS ? "#ffe2b0" : "#a8875a";
-    }
-    window.renderFutharkGridCards();
-    var i = document.getElementById("futharkInput");
-    window.renderFutharkTranslit(i ? i.value : "");
-  };
-  var origTYF = window.toggleYoungerFuthark;
-  window.toggleYoungerFuthark = function(){
-    if (typeof origTYF === "function") origTYF.apply(this, arguments);
-    window.renderFutharkGridCards();
-    var i = document.getElementById("futharkInput");
-    window.renderFutharkTranslit(i ? i.value : "");
-  };
-})();
-</script>
-<script>window.fromYoungerFuthark=function(r){var m={"\u16A0":"f","\u16A1":"f","\u16A2":"u","\u16A3":"u","\u16A6":"þ","\u16A7":"þ","\u16AC":"o","\u16AD":"o","\u16AB":"o","\u16B1":"r","\u16B4":"k","\u16B5":"k","\u16BC":"h","\u16BD":"h","\u16BE":"n","\u16BF":"n","\u16C1":"i","\u16C5":"a","\u16C6":"a","\u16CB":"s","\u16CC":"s","\u16CF":"t","\u16D0":"t","\u16D2":"b","\u16D3":"b","\u16D8":"m","\u16D9":"m","\u16DA":"l","\u16E6":"ʀ","\u16E7":"ʀ","·":" ",":":" "},o="";for(var c of(r||""))o+=m[c]!==undefined?m[c]:c;return o};window.insertFutharkRune=function(ch){var i=document.getElementById("futharkInput"),st=document.getElementById("subStatus");if(st){st.textContent="";st.style.display="none";}if(!i)return;i.value=(i.value||"")+ch;if(typeof renderFutharkTranslit==="function")renderFutharkTranslit(i.value);};</script>
-<script>
-(function(){
-  var inp = document.getElementById("futharkInput");
-  if (inp && !document.getElementById("futharkBackspaceBtn")) {
-    var wrap = document.createElement("div");
-      wrap.style.cssText = 'position:relative;display:flex;align-items:center;margin-bottom:8px;';
-    inp.parentNode.insertBefore(wrap, inp);
-    wrap.appendChild(inp);
-    inp.style.marginBottom = "0";
-    inp.style.paddingRight = "40px";
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "futharkBackspaceBtn";
-    btn.textContent = "⌫";
-    btn.title = "Backspace";
-      btn.style.cssText = 'position:absolute;right:4px;background:transparent;border:none;color:#e6c880;font-size:18px;padding:4px 8px;cursor:pointer;';
-    btn.onclick = function(){
-      var chars = Array.from(inp.value || "");
-      chars.pop();
-      inp.value = chars.join("");
-      if (typeof renderFutharkTranslit === "function") renderFutharkTranslit(inp.value);
-    };
-    wrap.appendChild(btn);
-  }
-})();
-</script>
-<script>
-(function(){
-  var inp = document.getElementById("futharkInput");
-  if (inp) {
-    inp.placeholder = "Type Old Norse or tap runes below...";
-    inp.addEventListener("input", function(){
-      var clean = this.value.replace(/[^a-zA-ZáéíóúýæœøǫþðʀÁÉÍÓÚÝÆŒØǪÞÐƦ\u16A0-\u16EA\s·:,.!?\-']/g, "");
-      if (clean !== this.value) this.value = clean;
-      if (typeof renderFutharkTranslit === "function") renderFutharkTranslit(this.value);
-    });
-  }
-  window.toYoungerFuthark = function(t){
-    var isS = window._futharkBranch === "st";
-    var s = (t || "").toLowerCase()
-      .replace(/ng|nk/g, "\u16B4")
-      .replace(/nd|nt/g, "\u16CF")
-      .replace(/mb|mp/g, "\u16D2")
-      .replace(/ey|ei/g, "\u16C1")
-      .replace(/au/g, "\u16A2")
-      .replace(/([a-záéíóúýæœøǫþðʀ])\1+/g, "$1");
-    var lb = {f:"\u16A0",v:"\u16A0",u:"\u16A2",ú:"\u16A2",o:"\u16A2",ó:"\u16A2",y:"\u16A2",ý:"\u16A2",ø:"\u16A2",œ:"\u16A2",ǫ:"\u16AC",þ:"\u16A6",ð:"\u16A6",ą:"\u16AC",r:"\u16B1",ʀ:"\u16E6",k:"\u16B4",g:"\u16B4",q:"\u16B4",c:"\u16B4",h:"\u16BC",n:"\u16BE",i:"\u16C1",í:"\u16C1",e:"\u16C1",é:"\u16C1",j:"\u16C1",a:"\u16C5",á:"\u16C5",æ:"\u16C5",s:"\u16CB",z:"\u16CB",t:"\u16CF",d:"\u16CF",b:"\u16D2",p:"\u16D2",m:"\u16D8",l:"\u16DA"};
-    var st = {f:"\u16A0",v:"\u16A0",u:"\u16A2",ú:"\u16A2",o:"\u16A2",ó:"\u16A2",y:"\u16A2",ý:"\u16A2",ø:"\u16A2",œ:"\u16A2",ǫ:"\u16AD",þ:"\u16A6",ð:"\u16A6",ą:"\u16AD",r:"\u16B1",ʀ:"\u16E7",k:"\u16B4",g:"\u16B4",q:"\u16B4",c:"\u16B4",h:"\u16BD",n:"\u16BF",i:"\u16C1",í:"\u16C1",e:"\u16C1",é:"\u16C1",j:"\u16C1",a:"\u16C6",á:"\u16C6",æ:"\u16C6",s:"\u16CC",z:"\u16CC",t:"\u16D0",d:"\u16D0",b:"\u16D3",p:"\u16D3",m:"\u16D9",l:"\u16DA"};
-    var m = isS ? st : lb, out = "";
-    for (var c of s) out += c === " " ? " · " : (m[c] || c);
-    return out;
-  };
-})();
-</script>
-<div id="translateCard" style="display:none;flex-direction:column;gap:8px;">
-  <div style="display:flex;gap:6px;">
-    <button type="button" id="mBtnDrott" onclick="setSkaldicMeter('drottkvaett')" style="flex:1;padding:6px;border-radius:6px;border:1px solid #e8b75a;background:#3a2310;color:#ffd28d;font-weight:bold;font-size:12px;">Dróttkvætt</button>
-    <button type="button" id="mBtnForn" onclick="setSkaldicMeter('fornyrdislag')" style="flex:1;padding:6px;border-radius:6px;border:1px solid #4a3119;background:#1c1008;color:#e8b75a;font-weight:bold;font-size:12px;">Fornyrðislag</button>
-    <button type="button" id="mBtnLjod" onclick="setSkaldicMeter('ljodahattr')" style="flex:1;padding:6px;border-radius:6px;border:1px solid #4a3119;background:#1c1008;color:#e8b75a;font-weight:bold;font-size:12px;">Ljóðaháttr</button>
-  </div>
-  <textarea id="skaldicInput" oninput="runSkaldicAnalyzer()" placeholder="Enter Old Norse lines (or separate with /)..." style="width:100%;min-height:105px;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #7a562e;background:#140b05;color:#f3dcb8;font-size:15px;line-height:1.5;"></textarea>
-  <div id="skaldicResults" style="display:flex;flex-direction:column;gap:8px;"></div>
-</div>
-<script>
-window._skaldicMeter = 'drottkvaett';
-function ensureTranslateUI() {
-  var tc = document.getElementById('translateCard'), fb = document.getElementById('fsBody');
-  if (tc && fb && tc.parentElement !== fb) fb.appendChild(tc);
-}
-function setSkaldicMeter(m) {
-  window._skaldicMeter = m;
-  var ids = { drottkvaett:'mBtnDrott', fornyrdislag:'mBtnForn', ljodahattr:'mBtnLjod' };
-  Object.keys(ids).forEach(function(k) {
-    var b = document.getElementById(ids[k]);
-    if (b) { b.style.borderColor = k===m?'#e8b75a':'#4a3119'; b.style.background = k===m?'#3a2310':'#1c1008'; }
-  });
-  runSkaldicAnalyzer();
-}
-function loadSkaldicSample(kind) {
-  var inp = document.getElementById('skaldicInput');
-  if (!inp) return;
-  if (kind === 'forn') {
-    setSkaldicMeter('fornyrðislag');
-    inp.value = "Ár var alda\nþar er Ymir byggði\nvara sandr né sær\nné svalar unnir";
-  } else if (kind === 'ljod') {
-    setSkaldicMeter('ljóðaháttr');
-    inp.value = "Deyr fé,\ndeyja frændr,\ndeyr sjalfr it sama";
-  } else {
-    setSkaldicMeter('dróttkvætt');
-    inp.value = "Þat mælti mín móðir,\nat mér skyldi kaupa\nfley ok fagrar árar,\nfara á brott með víkingum";
-  }
-  runSkaldicAnalyzer();
-}
-
-function runSkaldicAnalyzer(){
-  var ta = document.getElementById('skaldicInput'), out = document.getElementById('skaldicResults');
-  if (!ta || !out) return;
-  var lines = ta.value.trim().split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
-  var m = window.SKALDIC_METER || 'dróttkvætt';
-  var VOWELS = /^[aeiouyáéíóúýæøǫœ]/;
-
-  function allitKey(w) {
-    var c = w.toLowerCase().replace(/^[^a-zðþæøǫœáéíóúý]+/g, '');
-    if (!c) return '';
-    if (VOWELS.test(c)) return 'VOWEL';
-    if (/^(sk|sp|st)/.test(c)) return c.slice(0, 2);
-    return c.charAt(0);
-  }
-
-  function stressedRhyme(w) {
-    var c = w.toLowerCase().replace(/[^a-zðþæøǫœáéíóúý]/g, '');
-    var mRes = c.match(/^[^aeiouyáéíóúýæøǫœ]*([aeiouyáéíóúýæøǫœ]+)([bcdfghjklmnpqrstvwxzðþ]+)/);
-    if (!mRes) return null;
-    var vv = mRes.slice(1, 2).join('');
-    var cc = mRes.slice(2, 3).join('');
-    return { v: vv, c: cc, full: vv + cc };
-  }
-
-  out.innerHTML = lines.map(function(line, idx){
-    var words = line.split(/\s+/).filter(Boolean);
-    var syl = (line.toLowerCase().match(/(?:au|ei|ey|[aeiouyáéíóúýæøǫœ])/g) || []).length;
-    var isOddLine = (idx % 2 === 0);
-    var isLjodFull = (m === 'ljóðaháttr' && idx % 3 === 2);
-
-    var tgt = m === 'dróttkvætt' ? '6' : (m === 'fornyrðislag' ? '4–5' : (isLjodFull ? '5–7' : '4'));
-    var ok = m === 'dróttkvætt' ? (syl >= 6 && syl <= 7) : (m === 'fornyrðislag' ? (syl >= 4 && syl <= 6) : (isLjodFull ? (syl >= 5 && syl <= 8) : (syl >= 3 && syl <= 5)));
-
-    var allit = '';
-    if (isLjodFull) {
-      var keys = words.map(allitKey).filter(Boolean);
-      var counts = {};
-      keys.forEach(function(k){ counts[k] = (counts[k] || 0) + 1; });
-      var hit = Object.keys(counts).find(function(k){ return counts[k] >= 2; });
-      allit = hit ? ('Self-allit (' + (hit === 'VOWEL' ? 'vowel' : hit + '-') + ')') : 'No self-allit';
-    } else {
-      var partnerIdx = isOddLine ? idx + 1 : idx - 1;
-      if (partnerIdx >= 0 && partnerIdx < lines.length) {
-        var k1 = words.map(allitKey).filter(Boolean);
-        var k2 = lines.slice(partnerIdx, partnerIdx + 1).join('').split(/\s+/).map(allitKey).filter(Boolean);
-        var shared = k1.filter(function(k){ return k2.indexOf(k) !== -1; });
-        allit = shared.length ? ('Allit: ' + (shared.at(0) === 'VOWEL' ? 'vowel' : shared.at(0) + '-')) : 'No allit';
-      } else {
-        allit = 'Add pair line';
-      }
-    }
-
-    var rhymes = words.map(stressedRhyme).filter(Boolean);
-    var hendingLabel = 'none';
-    for (var a = 0; a < rhymes.length; a++) {
-      for (var b = a + 1; b < rhymes.length; b++) {
-        if (rhymes.at(a).c === rhymes.at(b).c) {
-          if (rhymes.at(a).v === rhymes.at(b).v) {
-            hendingLabel = 'aðalhending (-' + rhymes.at(a).full + ')';
-            break;
-          } else if (hendingLabel === 'none') {
-            hendingLabel = 'skothending (-' + rhymes.at(a).full + ' / -' + rhymes.at(b).full + ')';
-          }
-        }
-      }
-      if (hendingLabel.indexOf('aðalhending') === 0) break;
-    }
-
-    var roleTag = m === 'dróttkvætt' ? (isOddLine ? ' · Odd (stuðlar + skot.)' : ' · Even (höfuðstafr + aðal.)') : '';
-    return '<div style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:8px 10px;font-size:13px;">'
-      + '<div style="display:flex;justify-content:space-between;color:#f4d28c;font-weight:bold;"><span>' + line + '</span>'
-      + '<span style="color:' + (ok ? '#7ed957' : '#e6be73') + '">' + syl + '/' + tgt + ' syl</span></div>'
-      + '<div style="font-size:12px;color:#d6b87a;margin-top:3px;">' + allit + ' · Hending: ' + hendingLabel + roleTag + '</div></div>';
-  }).join('');
-}
-
-var _origOpenFS = window.openFullscreenView;
-function clearAllCardsToHome() {
-  ['mainArea','detailCard','listCard','helpCard','translateCard','futharkCard','bindruneCard','skaldicCard'].forEach(function(id) {
-    var el = document.getElementById(id);
-    if (el) el.style.display = 'none';
-  });
-  var root = document.getElementById('root');
-  if (root) root.classList.remove('open');
-  if (typeof renderHome === 'function') renderHome();
-}
-document.addEventListener('click', function(e) {
-  var btn = e.target && e.target.closest('button');
-  if (btn && /Home/.test(btn.textContent || '')) clearAllCardsToHome();
-}, true);
-window.openFullscreenView = function(v) {
-  if (window.__inOpenFS) return;
-  window.__inOpenFS = true;
-  setTimeout(function(){ window.__inOpenFS = false; }, 0);
-  if (v === 'home') clearAllCardsToHome();
-  if (v === 'home' && typeof renderHome === 'function') renderHome();
-  if (typeof _origOpenFS === 'function') _origOpenFS(v);
-  var fs = document.getElementById('fullscreenPage'), fb = document.getElementById('fsBody'), tc = document.getElementById('translateCard');
-  if (!fs || !fb) return;
-  if (tc && tc.parentElement !== fb) fb.appendChild(tc);
-  if (tc) tc.style.display = 'none';
-  if (typeof nPS === 'function') nPS(v);
-  if (v === 'translate') {
-    document.getElementById('fsTitle').textContent = 'Skáldic Meter';
-    var sc = document.getElementById('skaldicCard'); if (sc) { sc.style.display = 'flex'; sc.style.flexDirection = 'column'; var _fb = document.getElementById('fsBody'); if (_fb && sc.parentElement !== _fb) _fb.appendChild(sc); }
-    var inp = document.getElementById('skaldicInput');
-    if (inp) setTimeout(function(){inp.focus();}, 50);
-  }
-};
-</script>
-
-<div id="cleanSearchOverlay" aria-hidden="true">
-  <div id="cleanSearchHeader">
-    <h2 style="margin:0;font-size:20px;color:#ffd27d;">Search Dictionary</h2>
-    <button id="cleanSearchHome" type="button" onclick="closeCleanSearch()">Home</button>
-  </div>
-  <div id="cleanSearchRow" style="display:flex;gap:6px;align-items:center;">
-    <input id="cleanSearchInput" type="text" style="flex:1;min-width:0;" placeholder="Old Norse word..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" oninput="var d=document.getElementById('cleanDefInput');if(d&&this.value)d.value='';runCleanSearch(this.value,'headword')">
-    <input id="cleanDefInput" type="text" style="flex:1;min-width:0;" placeholder="English definition..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" oninput="var h=document.getElementById('cleanSearchInput');if(h&&this.value)h.value='';runCleanSearch(this.value,'def')">
-    <button id="cleanSearchClear" type="button" onclick="clearCleanSearch()">Clear</button>
-  </div>
-  <div id="cleanSearchStatus" style="font-size:13px;color:#e6c088;margin-bottom:6px;">Type a word to search...</div>
-  <div id="cleanSearchGrid"></div>
-</div>
-<script>
-window.openCleanSearch = function() {
-  const ov = document.getElementById("cleanSearchOverlay");
-  const inp = document.getElementById("cleanSearchInput");
-  const dinp = document.getElementById("cleanDefInput");
-  if (dinp) dinp.value = "";
-  if (ov) ov.classList.add("open");
-  if (inp) setTimeout(() => inp.focus(), 50);
-};
-window.closeCleanSearch = function() {
-  const ov = document.getElementById("cleanSearchOverlay");
-  if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); }
-  const fs = document.getElementById("fullScreenPage");
-  if (fs) fs.classList.remove("active");
-  ["root", "homeVersionFooter", "homeStatsBanner"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = id === "root" ? "" : "block";
-  });
-  const ao = document.getElementById("carvedAlphaOverlay");
-  if (ao) ao.style.display = "flex";
-  document.body.style.backgroundImage = "";
-  document.body.style.backgroundColor = "";
-  if (typeof openFullScreenView === "function") openFullScreenView("home");
-};
-window.clearCleanSearch = function() {
-  const inp = document.getElementById("cleanSearchInput");
-  const grid = document.getElementById("cleanSearchGrid");
-  const st = document.getElementById("cleanSearchStatus");
-  if (inp) { inp.value = ""; inp.focus(); }
-  if (grid) grid.innerHTML = "";
-  if (st) st.textContent = "Type a word to search...";
-};
-window.runCleanSearch = function(raw, mode) {
-  mode = mode || "headword";
-  if (mode === "headword" && raw) {
-    raw = raw.replace(/ae/gi, m => m[0] === "A" ? "Æ" : "æ")
-             .replace(/oe/gi, m => m[0] === "O" ? "Œ" : "œ")
-             .replace(/th/gi, m => m[0] === "T" ? "Þ" : "þ")
-             .replace(/dh/gi, m => m[0] === "D" ? "Ð" : "ð")
-             .replace(/o,|ö/gi, m => m[0] === "O" ? "Ǫ" : "ǫ");
-  }
-  const q = (raw || "").trim().toLowerCase();
-  const grid = document.getElementById("cleanSearchGrid");
-  const st = document.getElementById("cleanSearchStatus");
-  if (!q) {
-    if (grid) grid.innerHTML = "";
-    if (st) st.textContent = "Type a word to search...";
-    return;
-  }
-  const _db = window.db || (typeof db !== "undefined" ? db : null);
-  if (!_db) {
-    if (st) st.textContent = "Database still loading — try again in a second...";
-    return;
-  }
-  try {
-    const seen = new Set();
-    const rows = [];
-    if (mode === "headword") {
-    const s1 = _db.prepare("SELECT * FROM lemmas WHERE lower(headword) LIKE ? ORDER BY CASE WHEN lower(headword) = ? THEN 0 ELSE 1 END, length(headword), sort_key, headword LIMIT 100");
-    s1.bind([q + "%", q]);
-    while (s1.step()) {
-      const r = s1.getAsObject();
-      if (!seen.has(r.id)) { seen.add(r.id); rows.push(r); }
-    }
-    s1.free();
-    try {
-      const sWf = _db.prepare("SELECT DISTINCT l.* FROM wordforms w JOIN lemmas l ON l.id = w.lemma_id WHERE lower(w.form) LIKE ? ORDER BY l.sort_key, l.headword LIMIT 60");
-      sWf.bind([q + "%"]);
-      while (sWf.step()) {
-        const r = sWf.getAsObject();
-        if (!seen.has(r.id)) { seen.add(r.id); rows.push(r); }
-      }
-      sWf.free();
-    } catch (e) {}
-    }
-    if (mode === "def" && q.length >= 2) {
-      const s2 = _db.prepare("SELECT * FROM lemmas WHERE lower(coalesce(zoega_def,'') || ' ' || coalesce(cleasby_def,'') || ' ' || coalesce(onp_def,'') || ' ' || coalesce(dagnyjarson_def,'')) LIKE ? ORDER BY sort_key, headword LIMIT 100");
-      s2.bind(["%" + q + "%"]);
-      while (s2.step()) {
-        const r = s2.getAsObject();
-        if (!seen.has(r.id)) { seen.add(r.id); rows.push(r); }
-      }
-      s2.free();
-    }
-    if (st) st.textContent = rows.length ? (rows.length + " matches for '" + raw.trim() + "'") : ("No matches for '" + raw.trim() + "'");
-    if (grid) {
-      const renderSlice = rows.slice(0, 400);
-      grid.innerHTML = renderSlice.map(r => {
-        const rawDef = (r.zoega_def || r.cleasby_def || r.onp_def || r.dagnyjarson_def || "").replace(/<[^>]*>/g, "");
-        const shortDef = rawDef.length > 52 ? rawDef.slice(0, 49) + "..." : rawDef;
-        return '<div class="cs-card" onclick="selectCleanResult(' + r.id + ')"><div style="font-weight:700;color:#ffd27d;font-size:15px;">' + (r.headword || "") + ' <span style="font-size:11px;color:#c9a66b;font-weight:400;">' + (r.pos || "") + '</span></div><div style="font-size:12px;color:#e6c088;margin-top:2px;">' + shortDef + '</div></div>';
-      }).join("");
-    }
-  } catch (err) {
-    if (st) st.textContent = "Search error: " + err.message;
-  }
-};
-window.selectCleanResult = function(id) {
-  closeCleanSearch();
-  if (typeof openEntry === "function") openEntry(id);
-  if (typeof openFullScreenView === "function") openFullScreenView("entry");
-};
-    </script>
-<script src="skaldic.js?v=1796802626"></script>
-<script src="futhark.js?v=1796802626"></script>
 </body>
 </html>
