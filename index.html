@@ -1020,21 +1020,26 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 .carved-hit:active {
   transform: scale(0.92);
 }
-@keyframes bifrostAurora {
-  0% {
-    opacity: 0.92;
-    transform: translate(-50%, -50%) scale(0.95);
-    filter: blur(7px) hue-rotate(0deg) brightness(1.6) saturate(1.55);
+@keyframes bifrostUnderAura {
+  0%, 100% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.97);
+    filter:
+      drop-shadow(-3px -3px 6px rgba(255, 42, 109, 0.95))
+      drop-shadow( 3px -3px 6px rgba(255, 190, 11, 0.95))
+      drop-shadow( 3px  3px 7px rgba(0, 245, 160, 0.95))
+      drop-shadow(-3px  3px 7px rgba(0, 187, 249, 0.95))
+      drop-shadow( 0px  0px 14px rgba(168, 85, 247, 0.85));
   }
   50% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.15);
-    filter: blur(10px) hue-rotate(180deg) brightness(2.05) saturate(1.85);
-  }
-  100% {
-    opacity: 0.92;
-    transform: translate(-50%, -50%) scale(0.95);
-    filter: blur(7px) hue-rotate(360deg) brightness(1.6) saturate(1.55);
+    transform: translate(-50%, -50%) scale(1.06);
+    filter:
+      drop-shadow(-5px -4px 10px rgba(0, 245, 160, 1))
+      drop-shadow( 5px -4px 10px rgba(0, 187, 249, 1))
+      drop-shadow( 5px  5px 11px rgba(168, 85, 247, 1))
+      drop-shadow(-5px  5px 11px rgba(255, 42, 109, 1))
+      drop-shadow( 0px  0px 20px rgba(255, 214, 10, 0.9));
   }
 }
 #bifrostGridBtn {
@@ -1044,16 +1049,28 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   border: none !important;
   overflow: visible !important;
 }
-#bifrostGridBtn.update-ready::before,
-#bifrostGridBtn.update-ready::after {
-  content: "";
+#bifrostGridBtn .bifrost-arrow-base,
+#bifrostGridBtn .bifrost-arrow-aura {
   position: absolute;
-  left: 41%;
-  top: 26%;
-  border-radius: 50%;
+  left: 48%;
+  top: 44%;
+  width: 76%;
+  height: auto;
+  transform: translate(-50%, -50%);
   pointer-events: none;
+  user-select: none;
+}
+#bifrostGridBtn .bifrost-arrow-base {
+  z-index: 2;
+}
+#bifrostGridBtn .bifrost-arrow-aura {
+  z-index: 1;
+  opacity: 0;
   mix-blend-mode: screen;
-  animation: bifrostAurora 3.2s ease-in-out infinite;
+}
+#bifrostGridBtn.update-ready .bifrost-arrow-aura {
+  opacity: 1;
+  animation: bifrostUnderAura 2.6s ease-in-out infinite;
 }
 #bifrostGridBtn.update-ready::before {
   width: 96%;
@@ -1189,7 +1206,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 #fsTopBar button { pointer-events: auto !important; }
 </style>
 <div id="homeStatsBanner">83,473 Headwords &bull; 1,798,275 Paradigm Forms<br>1,271,421 Unique Old Norse Wordforms</div>
-<div id="homeVersionFooter">ver 4.129</div>
+<div id="homeVersionFooter">ver 4.131</div>
 <div id="fullScreenPage">
   <div id="fsTopBar">
     <span id="fsTitle">Old Norse</span>
@@ -1199,7 +1216,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 </div>
 <div id="carvedAlphaOverlay" aria-label="Old Norse Alphabet and Bifröst Update">
   <div class="carved-row">
-    <button id="bifrostGridBtn" class="carved-hit" aria-label="Bifröst Update" title="Bifröst — Update & Reload" onclick="triggerBifrostUpdate()"></button>
+    <button id="bifrostGridBtn" class="carved-hit" aria-label="Bifröst Update" title="Bifröst — Update & Reload" onclick="triggerBifrostUpdate()"><img src="bifrost_arrow.png" alt="" class="bifrost-arrow-aura"><img src="bifrost_arrow.png" alt="" class="bifrost-arrow-base"></button>
     <button class="carved-hit" aria-label="a" onclick="openCarvedLetter('a')"></button>
     <button class="carved-hit" aria-label="á" onclick="openCarvedLetter('á')"></button>
     <button class="carved-hit" aria-label="b" onclick="openCarvedLetter('b')"></button>
@@ -1419,7 +1436,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1796905856"></script>
+  <script src="app.js?v=1796906648"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1474,7 +1491,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796905856'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796906648'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1540,10 +1557,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1796905856 in background
+    // 2. Fetch fresh index.html and app.js?v=1796906648 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1796905856&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1796906648&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
