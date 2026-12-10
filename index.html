@@ -1023,7 +1023,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 @keyframes bifrostUnderAura {
   0%, 100% {
     opacity: 0.9;
-    transform: translate(-50%, -50%) rotate(12deg) scale(0.98);
+    transform: translate(-50%, -50%) rotate(4deg) scale(0.98);
     filter:
       drop-shadow(-4px -3px 6px rgba(251, 146, 60, 0.95))
       drop-shadow( 4px -3px 6px rgba(34, 197, 94, 0.95))
@@ -1033,7 +1033,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   }
   50% {
     opacity: 1;
-    transform: translate(-50%, -50%) rotate(12deg) scale(1.06);
+    transform: translate(-50%, -50%) rotate(4deg) scale(1.06);
     filter:
       drop-shadow(-6px -4px 10px rgba(250, 204, 21, 1))
       drop-shadow( 6px -4px 10px rgba(74, 222, 128, 1))
@@ -1054,9 +1054,10 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   position: absolute;
   left: 48%;
   top: 41%;
-  width: 98%;
-  height: auto;
-  transform: translate(-50%, -50%) rotate(12deg);
+  width: 102%;
+  height: 84%;
+  object-fit: fill;
+  transform: translate(-50%, -50%) rotate(4deg);
   pointer-events: none;
   user-select: none;
 }
@@ -1206,7 +1207,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 #fsTopBar button { pointer-events: auto !important; }
 </style>
 <div id="homeStatsBanner">83,473 Headwords &bull; 1,798,275 Paradigm Forms<br>1,271,421 Unique Old Norse Wordforms</div>
-<div id="homeVersionFooter">ver 4.137</div>
+<div id="homeVersionFooter">ver 4.138</div>
 <div id="fullScreenPage">
   <div id="fsTopBar">
     <span id="fsTitle">Old Norse</span>
@@ -1436,7 +1437,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1796911898"></script>
+  <script src="app.js?v=1796912424"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1491,7 +1492,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796911898'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796912424'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1557,10 +1558,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1796911898 in background
+    // 2. Fetch fresh index.html and app.js?v=1796912424 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1796911898&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1796912424&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
