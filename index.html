@@ -1020,58 +1020,10 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 .carved-hit:active {
   transform: scale(0.92);
 }
-@keyframes bifrostUnderAura {
-  0%, 100% {
-    opacity: 0.92;
-    transform: scale(0.98);
-    filter:
-      drop-shadow(-4px -3px 6px rgba(251, 146, 60, 0.95))
-      drop-shadow( 4px -3px 6px rgba(34, 197, 94, 0.95))
-      drop-shadow( 4px  3px 7px rgba(6, 182, 212, 0.95))
-      drop-shadow(-3px  4px 7px rgba(217, 70, 239, 0.95))
-      drop-shadow( 0px  0px 14px rgba(139, 92, 246, 0.85));
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.05);
-    filter:
-      drop-shadow(-6px -4px 10px rgba(250, 204, 21, 1))
-      drop-shadow( 6px -4px 10px rgba(74, 222, 128, 1))
-      drop-shadow( 6px  4px 11px rgba(34, 211, 238, 1))
-      drop-shadow(-4px  6px 11px rgba(236, 72, 153, 1))
-      drop-shadow( 0px  0px 20px rgba(168, 85, 247, 0.95));
-  }
-}
 #bifrostGridBtn {
-  position: static !important;
   background: transparent !important;
   box-shadow: none !important;
   border: none !important;
-  overflow: visible !important;
-}
-#bifrostGridBtn .bifrost-arrow-base,
-#bifrostGridBtn .bifrost-arrow-aura {
-  position: absolute;
-  left: 0.2%;
-  top: 1.1%;
-  width: 19.2%;
-  height: 15.8%;
-  object-fit: fill;
-  transform: none;
-  pointer-events: none;
-  user-select: none;
-}
-#bifrostGridBtn .bifrost-arrow-base {
-  z-index: 2;
-}
-#bifrostGridBtn .bifrost-arrow-aura {
-  z-index: 1;
-  opacity: 0;
-  mix-blend-mode: screen;
-}
-#bifrostGridBtn.update-ready .bifrost-arrow-aura {
-  opacity: 1;
-  animation: bifrostUnderAura 2.6s ease-in-out infinite;
 }
 #bifrostGridBtn.update-ready::before {
   width: 96%;
@@ -1207,7 +1159,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 #fsTopBar button { pointer-events: auto !important; }
 </style>
 <div id="homeStatsBanner">83,473 Headwords &bull; 1,798,275 Paradigm Forms<br>1,271,421 Unique Old Norse Wordforms</div>
-<div id="homeVersionFooter">ver 4.144</div>
+<div id="homeVersionFooter">ver 4.145</div>
 <div id="fullScreenPage">
   <div id="fsTopBar">
     <span id="fsTitle">Old Norse</span>
@@ -1217,7 +1169,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 </div>
 <div id="carvedAlphaOverlay" aria-label="Old Norse Alphabet and Bifröst Update">
   <div class="carved-row">
-    <button id="bifrostGridBtn" class="carved-hit" aria-label="Bifröst Update" title="Bifröst — Update & Reload" onclick="triggerBifrostUpdate()"><img src="bifrost_arrow.png" alt="" class="bifrost-arrow-aura"><img src="bifrost_arrow.png" alt="" class="bifrost-arrow-base"></button>
+    <button id="bifrostGridBtn" class="carved-hit" aria-label="Bifröst Update" title="Bifröst — Update & Reload" onclick="triggerBifrostUpdate()"></button>
     <button class="carved-hit" aria-label="a" onclick="openCarvedLetter('a')"></button>
     <button class="carved-hit" aria-label="á" onclick="openCarvedLetter('á')"></button>
     <button class="carved-hit" aria-label="b" onclick="openCarvedLetter('b')"></button>
@@ -1437,7 +1389,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1796913939"></script>
+  <script src="app.js?v=1796914155"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1492,7 +1444,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796913939'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796914155'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1558,10 +1510,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1796913939 in background
+    // 2. Fetch fresh index.html and app.js?v=1796914155 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1796913939&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1796914155&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
