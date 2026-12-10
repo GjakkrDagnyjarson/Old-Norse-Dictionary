@@ -98,48 +98,6 @@ for (const row of _ON_POSS) {
   _addON([f], { headword: hw, pos: "possessive", gender: g, case_name: c, number: n, definiteness: "", zoega_def: def });
 }
   _addON([f], { headword: hw, pos: "pronoun", gender: g, case_name: c, number: n, definiteness: "", zoega_def: def });
-}
-const _ON_POSS = [
-  ["minn","minn","m","NOM","SG","1st pers. poss. pron. my, mine"],
-  ["minn","minn","m","ACC","SG","1st pers. poss. pron. my, mine"],
-  ["mínum","minn","m","DAT","SG","1st pers. poss. pron. my, mine"],
-  ["míns","minn","m","GEN","SG","1st pers. poss. pron. my, mine"],
-  ["mín","minn","f","NOM","SG","1st pers. poss. pron. my, mine"],
-  ["mína","minn","f","ACC","SG","1st pers. poss. pron. my, mine"],
-  ["mínni","minn","f","DAT","SG","1st pers. poss. pron. my, mine"],
-  ["mínnar","minn","f","GEN","SG","1st pers. poss. pron. my, mine"],
-  ["mitt","minn","n","NOM","SG","1st pers. poss. pron. my, mine"],
-  ["mitt","minn","n","ACC","SG","1st pers. poss. pron. my, mine"],
-  ["mínu","minn","n","DAT","SG","1st pers. poss. pron. my, mine"],
-  ["míns","minn","n","GEN","SG","1st pers. poss. pron. my, mine"],
-  ["mínir","minn","m","NOM","PL","1st pers. poss. pron. my, mine"],
-  ["mína","minn","m","ACC","PL","1st pers. poss. pron. my, mine"],
-  ["mínar","minn","f","NOM","PL","1st pers. poss. pron. my, mine"],
-  ["mínar","minn","f","ACC","PL","1st pers. poss. pron. my, mine"],
-  ["mín","minn","n","NOM","PL","1st pers. poss. pron. my, mine"],
-  ["mín","minn","n","ACC","PL","1st pers. poss. pron. my, mine"],
-  ["mínum","minn","","DAT","PL","1st pers. poss. pron. my, mine"],
-  ["mínna","minn","","GEN","PL","1st pers. poss. pron. my, mine"],
-  ["þinn","þinn","m","NOM","SG","2nd pers. poss. pron. thy, your"],
-  ["þinn","þinn","m","ACC","SG","2nd pers. poss. pron. thy, your"],
-  ["þínum","þinn","m","DAT","SG","2nd pers. poss. pron. thy, your"],
-  ["þíns","þinn","m","GEN","SG","2nd pers. poss. pron. thy, your"],
-  ["þín","þinn","f","NOM","SG","2nd pers. poss. pron. thy, your"],
-  ["þitt","þinn","n","NOM","SG","2nd pers. poss. pron. thy, your"],
-  ["þitt","þinn","n","ACC","SG","2nd pers. poss. pron. thy, your"],
-  ["sinn","sinn","m","NOM","SG","refl. poss. pron. his, her, its, their"],
-  ["sinn","sinn","m","ACC","SG","refl. poss. pron. his, her, its, their"],
-  ["sínum","sinn","m","DAT","SG","refl. poss. pron. his, her, its, their"],
-  ["síns","sinn","m","GEN","SG","refl. poss. pron. his, her, its, their"],
-  ["sín","sinn","f","NOM","SG","refl. poss. pron. his, her, its, their"],
-  ["sitt","sinn","n","NOM","SG","refl. poss. pron. his, her, its, their"],
-  ["sitt","sinn","n","ACC","SG","refl. poss. pron. his, her, its, their"]
-];
-for (const row of _ON_POSS) {
-  const [f, hw, g, c, n, def] = row;
-  _addON([f], { headword: hw, pos: "possessive", gender: g, case_name: c, number: n, definiteness: "", zoega_def: def });
-});
-}
 
 const _ON_ENCLITICS = [
   ['sáttu','sjá','PAST','2SG','(+ enclitic þú) v. to see (sátt + þú)'],
@@ -162,5 +120,4 @@ for (const row of _ON_ENCLITICS) {
   const [f, hw, c, n, def] = row;
   _addON([f], { headword:hw, pos:'verb', case_name:c, number:n, definiteness:'ENCLITIC', zoega_def:def });
 }
-
 _addON(['kallat','kallað','kallaðr'], { headword:'kalla', pos:'verb', case_name:'PAST', number:'PART', zoega_def:'(kallaða, kallaðr), v. to cry out, summon, call, name' });
