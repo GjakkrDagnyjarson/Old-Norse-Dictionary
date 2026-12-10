@@ -1319,7 +1319,7 @@ function runGrammarAnalysis() {
       const mutLabel = detectOldNorseMutation(item.raw, topHit.headword);
       const mutBadge = mutLabel ? `<span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;font-size:10px;background:#2a2138;color:#d8b4fe;border:1px solid #6b46c1;vertical-align:middle">${esc(mutLabel)}</span>` : '';
     const allOk = item.notes.length && item.notes.every(n => n.ok);
-    const isCraftable = allOk && topHit.headword && topHit.headword.includes(' + ');
+    const isCraftable = !!(topHit.headword && topHit.headword.includes(' + '));
     const alreadySaved = getCraftedWords().some(x => x.headword === item.raw.toLowerCase().replace(/[^a-záéíóúýæøǫœþð]/gi, ''));
     const saveBtn = isCraftable
       ? (alreadySaved
