@@ -1139,7 +1139,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 #fsTopBar button { pointer-events: auto !important; }
 </style>
 <div id="homeStatsBanner">83,473 Headwords &bull; 1,798,275 Paradigm Forms<br>1,271,421 Unique Old Norse Wordforms</div>
-<div id="homeVersionFooter">ver 4.111</div>
+<div id="homeVersionFooter">ver 4.112</div>
 <div id="fullScreenPage">
   <div id="fsTopBar">
     <span id="fsTitle">Old Norse</span>
@@ -1369,7 +1369,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1796875480"></script>
+  <script src="app.js?v=1796892569"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1424,7 +1424,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796875480'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796892569'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1490,10 +1490,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1796875480 in background
+    // 2. Fetch fresh index.html and app.js?v=1796892569 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1796875480&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1796892569&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -2193,7 +2193,7 @@ window.runCleanSearch = function(raw, mode) {
     } catch (e) {}
     }
     if (mode === "def" && q.length >= 2) {
-      const s2 = _db.prepare("SELECT * FROM lemmas WHERE lower(coalesce(zoega_def,'') || ' ' || coalesce(cleasby_def,'') || ' ' || coalesce(onp_def,'')) LIKE ? ORDER BY sort_key, headword LIMIT 100");
+      const s2 = _db.prepare("SELECT * FROM lemmas WHERE lower(coalesce(zoega_def,'') || ' ' || coalesce(cleasby_def,'') || ' ' || coalesce(onp_def,'') || ' ' || coalesce(dagnyjarson_def,'')) LIKE ? ORDER BY sort_key, headword LIMIT 100");
       s2.bind(["%" + q + "%"]);
       while (s2.step()) {
         const r = s2.getAsObject();
@@ -2205,7 +2205,7 @@ window.runCleanSearch = function(raw, mode) {
     if (grid) {
       const renderSlice = rows.slice(0, 400);
       grid.innerHTML = renderSlice.map(r => {
-        const rawDef = (r.zoega_def || r.cleasby_def || r.onp_def || "").replace(/<[^>]*>/g, "");
+        const rawDef = (r.zoega_def || r.cleasby_def || r.onp_def || r.dagnyjarson_def || "").replace(/<[^>]*>/g, "");
         const shortDef = rawDef.length > 52 ? rawDef.slice(0, 49) + "..." : rawDef;
         return '<div class="cs-card" onclick="selectCleanResult(' + r.id + ')"><div style="font-weight:700;color:#ffd27d;font-size:15px;">' + (r.headword || "") + ' <span style="font-size:11px;color:#c9a66b;font-weight:400;">' + (r.pos || "") + '</span></div><div style="font-size:12px;color:#e6c088;margin-top:2px;">' + shortDef + '</div></div>';
       }).join("");
