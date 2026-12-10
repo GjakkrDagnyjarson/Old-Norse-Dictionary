@@ -242,7 +242,7 @@ function openEntry(id, matchedForm = '') {
   ${matchedForm ? `<div class="match-badge">Matched inflected form: ${esc(matchedForm)}</div>` : ''}
     ${tbl}
     ${simplifyDef(r)}
-    ${(r.zoega_def || r.cleasby_def || r.onp_def || r.mod_def) ? `
+    ${(r.zoega_def || r.cleasby_def || r.onp_def || r.mod_def || r.dagnyjarson_def) ? `
     <details style="margin-top:10px;border-top:1px solid rgba(218,165,50,0.3);padding-top:8px;">
       <summary style="cursor:pointer;color:#e6c088;font-size:12px;font-weight:700;letter-spacing:0.5px;user-select:none;">FULL SCHOLARLY SOURCES ▾</summary>
       ${r.zoega_def ? `<div class="sec-head">ZOËGA (1910)</div><div class="sec-body">${fmtRawDef(r.zoega_def)}</div>` : ""}
