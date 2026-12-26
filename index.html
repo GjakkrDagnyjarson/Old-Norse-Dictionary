@@ -69,7 +69,7 @@ if ('serviceWorker' in navigator) {
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body {
   width: 100%; height: 100%; overflow: hidden;
-  background: #140d08 url('./eik.png?v=1798285978') center/100% 100% no-repeat;
+  background: #140d08 url('./eik.png?v=1798286272') center/100% 100% no-repeat;
   font-family: Georgia, 'Times New Roman', serif;
   color: #F8F1E5;
 }
@@ -993,7 +993,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 }
 #bifrostGridBtn.update-ready {
   animation: bifrostUpdateGlow 2.4s ease-in-out infinite !important;
-  background: url('bifrost_arrow.png?v=1798285978') 58% 54%/76% 76% no-repeat !important;
+  background: url('bifrost_arrow.png?v=1798286272') 58% 54%/76% 76% no-repeat !important;
   mix-blend-mode: screen !important;
   filter: drop-shadow(0 0 6px rgba(255, 210, 110, 0.85)) !important;
 }
@@ -1097,7 +1097,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   display: none !important;
 }
 </style>
-<script src="grammar.js?v=1798285978"></script>
+<script src="grammar.js?v=1798286272"></script>
 </head>
 <body>
 <style id="fullPageViewStyle">
@@ -1197,8 +1197,9 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   font-family: Georgia, "Times New Roman", serif !important;
   font-size: 10px !important;
   line-height: 1 !important;
-  pointer-events: none !important;
-  z-index: 20 !important;
+  padding: 12px 0 !important;
+  margin-top: -12px !important;
+  z-index: 65 !important;
 }
 #fsTopBar button { pointer-events: auto !important; }
 </style>
@@ -1435,7 +1436,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1798285978"></script>
+  <script src="app.js?v=1798286272"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1490,7 +1491,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1798285978'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1798286272'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1556,10 +1557,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1798285978 in background
+    // 2. Fetch fresh index.html and app.js?v=1798286272 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1798285978&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1798286272&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -1892,7 +1893,8 @@ function toggleBindrune() {
         if (typeof openFullScreenView === 'function') openFullScreenView(view);
       };
     }
-  });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBC); else initBC();
 })();
 </script>
 <script>
@@ -2297,8 +2299,8 @@ window.selectCleanResult = function(id) {
   if (typeof openFullScreenView === "function") openFullScreenView("entry");
 };
     </script>
-<script src="skaldic.js?v=1798285978"></script>
-<script src="futhark.js?v=1798285978"></script>
+<script src="skaldic.js?v=1798286272"></script>
+<script src="futhark.js?v=1798286272"></script>
 
 <div id="bifrostCalPanel" style="display:none;position:fixed;bottom:14px;left:12px;right:12px;z-index:9999;background:rgba(20,12,6,0.96);border:1px solid #d4a359;border-radius:12px;padding:12px;color:#f4d28c;font-family:sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.85);">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -2355,7 +2357,7 @@ window.selectCleanResult = function(id) {
       if (b) b.classList.remove('update-ready');
     }
   };
-  window.addEventListener('DOMContentLoaded', function() {
+  function initBC() {
     applyBC();
     var vf = document.getElementById('homeVersionFooter');
     if (vf) {
@@ -2363,10 +2365,11 @@ window.selectCleanResult = function(id) {
         taps++;
         clearTimeout(tapTimer);
         tapTimer = setTimeout(function(){ taps = 0; }, 600);
-        if (taps >= 3) { taps = 0; openBifrostCal(); }
+        if (taps >= 2) { taps = 0; openBifrostCal(); }
       });
     }
-  });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBC); else initBC();
 })();
 </script>
 
