@@ -69,7 +69,7 @@ if ('serviceWorker' in navigator) {
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body {
   width: 100%; height: 100%; overflow: hidden;
-  background: #140d08 url('./eik.png?v=1798285712') center/100% 100% no-repeat;
+  background: #140d08 url('./eik.png?v=1798285978') center/100% 100% no-repeat;
   font-family: Georgia, 'Times New Roman', serif;
   color: #F8F1E5;
 }
@@ -993,7 +993,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 }
 #bifrostGridBtn.update-ready {
   animation: bifrostUpdateGlow 2.4s ease-in-out infinite !important;
-  background: url('bifrost_arrow.png?v=1798285712') 58% 54%/76% 76% no-repeat !important;
+  background: url('bifrost_arrow.png?v=1798285978') 58% 54%/76% 76% no-repeat !important;
   mix-blend-mode: screen !important;
   filter: drop-shadow(0 0 6px rgba(255, 210, 110, 0.85)) !important;
 }
@@ -1097,7 +1097,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   display: none !important;
 }
 </style>
-<script src="grammar.js?v=1798285712"></script>
+<script src="grammar.js?v=1798285978"></script>
 </head>
 <body>
 <style id="fullPageViewStyle">
@@ -1188,6 +1188,8 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 }
 #homeVersionFooter {
   position: fixed !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
   left: 0 !important;
   right: 0 !important;
   top: 86.8% !important;
@@ -1433,7 +1435,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1798285712"></script>
+  <script src="app.js?v=1798285978"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1488,7 +1490,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1798285712'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1798285978'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1554,10 +1556,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1798285712 in background
+    // 2. Fetch fresh index.html and app.js?v=1798285978 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1798285712&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1798285978&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -2295,7 +2297,78 @@ window.selectCleanResult = function(id) {
   if (typeof openFullScreenView === "function") openFullScreenView("entry");
 };
     </script>
-<script src="skaldic.js?v=1798285712"></script>
-<script src="futhark.js?v=1798285712"></script>
+<script src="skaldic.js?v=1798285978"></script>
+<script src="futhark.js?v=1798285978"></script>
+
+<div id="bifrostCalPanel" style="display:none;position:fixed;bottom:14px;left:12px;right:12px;z-index:9999;background:rgba(20,12,6,0.96);border:1px solid #d4a359;border-radius:12px;padding:12px;color:#f4d28c;font-family:sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.85);">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong style="font-size:13px;">Bifröst Arrow Calibrator</strong>
+    <span id="bcReadout" style="font-family:monospace;font-size:12px;color:#7ee787;">78% 58% / 94%</span>
+    <button type="button" onclick="closeBifrostCal()" style="background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:6px;padding:3px 8px;font-size:12px;">Done</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;">
+    <button type="button" onclick="nudgeBC(-2,0,0)" style="padding:8px 0;background:#26190c;color:#f4d28c;border:1px solid #6e4e2c;border-radius:6px;font-weight:700;">◀</button>
+    <button type="button" onclick="nudgeBC(2,0,0)" style="padding:8px 0;background:#26190c;color:#f4d28c;border:1px solid #6e4e2c;border-radius:6px;font-weight:700;">▶</button>
+    <button type="button" onclick="nudgeBC(0,-2,0)" style="padding:8px 0;background:#26190c;color:#f4d28c;border:1px solid #6e4e2c;border-radius:6px;font-weight:700;">▲</button>
+    <button type="button" onclick="nudgeBC(0,2,0)" style="padding:8px 0;background:#26190c;color:#f4d28c;border:1px solid #6e4e2c;border-radius:6px;font-weight:700;">▼</button>
+    <button type="button" onclick="nudgeBC(0,0,-2)" style="padding:8px 0;background:#26190c;color:#f4d28c;border:1px solid #6e4e2c;border-radius:6px;font-weight:700;">Size −</button>
+    <button type="button" onclick="nudgeBC(0,0,2)" style="padding:8px 0;background:#26190c;color:#f4d28c;border:1px solid #6e4e2c;border-radius:6px;font-weight:700;">Size +</button>
+  </div>
+</div>
+<script>
+(function(){
+  var bcX = 78, bcY = 58, bcS = 94, taps = 0, tapTimer = null;
+  var saved = localStorage.getItem('bifrost_cal');
+  if (saved) {
+    try {
+      var p = JSON.parse(saved);
+      bcX = p.x; bcY = p.y; bcS = p.s;
+    } catch(_){}
+  }
+  function applyBC() {
+    var b = document.getElementById('bifrostGridBtn');
+    var r = document.getElementById('bcReadout');
+    var val = bcX + '% ' + bcY + '%/' + bcS + '% ' + bcS + '%';
+    if (b) {
+      b.style.setProperty('background-position', bcX + '% ' + bcY + '%', 'important');
+      b.style.setProperty('background-size', bcS + '% ' + bcS + '%', 'important');
+    }
+    if (r) r.textContent = bcX + '% ' + bcY + '% / ' + bcS + '%';
+    localStorage.setItem('bifrost_cal', JSON.stringify({x: bcX, y: bcY, s: bcS}));
+  }
+  window.nudgeBC = function(dx, dy, ds) {
+    bcX += dx; bcY += dy; bcS = Math.max(40, Math.min(140, bcS + ds));
+    applyBC();
+  };
+  window.openBifrostCal = function() {
+    var b = document.getElementById('bifrostGridBtn');
+    if (b) b.classList.add('update-ready');
+    applyBC();
+    var p = document.getElementById('bifrostCalPanel');
+    if (p) p.style.display = 'block';
+  };
+  window.closeBifrostCal = function() {
+    var p = document.getElementById('bifrostCalPanel');
+    if (p) p.style.display = 'none';
+    if (!window._bifrostUpdatePending) {
+      var b = document.getElementById('bifrostGridBtn');
+      if (b) b.classList.remove('update-ready');
+    }
+  };
+  window.addEventListener('DOMContentLoaded', function() {
+    applyBC();
+    var vf = document.getElementById('homeVersionFooter');
+    if (vf) {
+      vf.addEventListener('click', function() {
+        taps++;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(function(){ taps = 0; }, 600);
+        if (taps >= 3) { taps = 0; openBifrostCal(); }
+      });
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
