@@ -1536,28 +1536,52 @@ function openSavedWordsView() {
   const activeList = ACTIVE_SAVED_TAB === 'compounds' ? compList : craftedList;
   const emptyMsg = ACTIVE_SAVED_TAB === 'compounds' ? 'No saved compounds yet.' : 'No crafted words yet.';
 
+  box.innerHTML = '';
   if (!activeList.length) {
-    box.innerHTML = '<div style="border:1px dashed rgba(218,165,90,0.28);border-radius:12px;padding:28px 16px;text-align:center;color:#d6b88d;font-size:15px;">' + emptyMsg + '</div>';
-  } else if (ACTIVE_SAVED_TAB === 'crafted') {
-    box.innerHTML = activeList.map(w => '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 10px;margin-bottom:8px;border:1px solid rgba(218,165,90,0.22);border-radius:10px;background:#1b1108;">' +
-      '<div data-word="' + esc(w.headword) + '" onclick="closeCleanSaved();openCraftedEntry(this.getAttribute(\'data-word\'))" style="cursor:pointer;flex:1;">' +
-        '<div style="font-weight:700;color:#f4d28c;font-size:17px;">' + esc(w.headword) + '</div>' +
-        '<div style="font-size:12px;color:#b89a74;margin-top:2px;">' + esc(w.zoega_def || w.roots || '') + '</div>' +
-      '</div>' +
-      '<button data-word="' + esc(w.headword) + '" onclick="deleteCraftedWord(this.getAttribute(\'data-word\'));openSavedWordsView();" style="padding:6px 10px;font-size:12px;background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:8px;cursor:pointer;">Delete</button>' +
-    '</div>').join('');
+    const emptyDiv = document.createElement('div');
+    emptyDiv.style.cssText = 'border:1px dashed rgba(218,165,90,0.28);border-radius:12px;padding:28px 16px;text-align:center;color:#d6b88d;font-size:15px;';
+    emptyDiv.textContent = emptyMsg;
+    box.appendChild(emptyDiv);
   } else {
-    box.innerHTML = activeList.map(w => {
+    activeList.forEach(w => {
       const hw = typeof w === 'string' ? w : (w.headword || '');
-      const def = typeof w === 'string' ? '' : (w.zoega_def || w.def || '');
-      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 10px;margin-bottom:8px;border:1px solid rgba(218,165,90,0.22);border-radius:10px;background:#1b1108;">' +
-        '<div data-word="' + esc(hw) + '" onclick="closeCleanSaved();if(typeof openEntryByWord===\'function\')openEntryByWord(this.getAttribute(\'data-word\'));" style="cursor:pointer;flex:1;">' +
-          '<div style="font-weight:700;color:#f4d28c;font-size:17px;">' + esc(hw) + '</div>' +
-          (def ? '<div style="font-size:12px;color:#b89a74;margin-top:2px;">' + esc(def) + '</div>' : '') +
-        '</div>' +
-        '<button data-word="' + esc(hw) + '" onclick="deleteSavedCompound(this.getAttribute(\'data-word\'));openSavedWordsView();" style="padding:6px 10px;font-size:12px;background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:8px;cursor:pointer;">Delete</button>' +
-      '</div>';
-    }).join('');
+      const def = typeof w === 'string' ? '' : (w.zoega_def || w.roots || w.def || '');
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:12px 10px;margin-bottom:8px;border:1px solid rgba(218,165,90,0.22);border-radius:10px;background:#1b1108;';
+
+      const info = document.createElement('div');
+      info.style.cssText = 'cursor:pointer;flex:1;';
+      info.onclick = function() {
+        closeCleanSaved();
+        if (ACTIVE_SAVED_TAB === 'crafted' && typeof openCraftedEntry === 'function') openCraftedEntry(hw);
+        else if (typeof openEntryByWord === 'function') openEntryByWord(hw);
+      };
+
+      const title = document.createElement('div');
+      title.style.cssText = 'font-weight:700;color:#f4d28c;font-size:17px;';
+      title.textContent = hw;
+      info.appendChild(title);
+
+      if (def) {
+        const sub = document.createElement('div');
+        sub.style.cssText = 'font-size:12px;color:#b89a74;margin-top:2px;';
+        sub.textContent = def;
+        info.appendChild(sub);
+      }
+
+      const delBtn = document.createElement('button');
+      delBtn.style.cssText = 'padding:6px 10px;font-size:12px;background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:8px;cursor:pointer;';
+      delBtn.textContent = 'Delete';
+      delBtn.onclick = function() {
+        if (ACTIVE_SAVED_TAB === 'crafted') deleteCraftedWord(hw);
+        else deleteSavedCompound(hw);
+        openSavedWordsView();
+      };
+
+      row.appendChild(info);
+      row.appendChild(delBtn);
+      box.appendChild(row);
+    });
   }
 
   ov.classList.add('open');
