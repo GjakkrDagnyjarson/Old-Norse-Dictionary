@@ -1487,29 +1487,32 @@ if (document.getElementById("fullTitle") && document.getElementById("fullTitle")
 }
 
 
+function closeCleanSaved() {
+  const ov = document.getElementById('cleanSavedOverlay');
+  if (ov) {
+    ov.classList.remove('open');
+    ov.setAttribute('aria-hidden', 'true');
+  }
+}
+
 function openSavedWordsView() {
   const list = typeof getCraftedWords === 'function' ? getCraftedWords() : [];
-  if (typeof openFullscreenView === 'function') openFullscreenView('entry');
-  if ($('fullTitle')) $('fullTitle').textContent = '★ Saved Words';
-  if ($('homeVersionFooter')) $('homeVersionFooter').style.display = 'none';
-  if ($('listCard')) $('listCard').style.display = 'none';
-  if ($('subStatus')) {
-    $('subStatus').style.display = 'block';
-    $('subStatus').textContent = '★ Saved Crafted Words (' + list.length + ')';
-  }
-  if ($('detailCard')) {
-    $('detailCard').style.display = 'block';
-    if (!list.length) {
-      $('detailCard').innerHTML = '<div class="det-top"><div><div class="det-word">★ Saved Words</div><div class="det-meta">No saved crafted words yet. Create and save compound words in the Grammar Analyzer!</div></div></div>';
-      return;
-    }
-    const rows = list.map(w => '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #3d2814;">' +
-      '<div onclick="openCraftedEntry(\'' + esc(w.headword).replace(/'/g, "\\'") + '\')" style="cursor:pointer;flex:1;">' +
-        '<div style="font-weight:700;color:#f4d28c;font-size:16px;">' + esc(w.headword) + '</div>' +
-        '<div style="font-size:12px;color:#b89a74;">' + esc(w.zoega_def || w.roots || '') + '</div>' +
+  const ov = document.getElementById('cleanSavedOverlay');
+  const st = document.getElementById('cleanSavedStatus');
+  const box = document.getElementById('cleanSavedList');
+  if (!ov || !box) return;
+  if (st) st.textContent = '★ Saved Crafted Words (' + list.length + ')';
+  if (!list.length) {
+    box.innerHTML = '<div style="color:#c8a880;font-size:14px;padding:12px 0;">No saved crafted words yet. Create and save compound words in the Grammar Analyzer!</div>';
+  } else {
+    box.innerHTML = list.map(w => '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid #3d2814;">' +
+      '<div onclick="closeCleanSaved();openCraftedEntry(\'' + esc(w.headword).replace(/'/g, "\\'") + '\')" style="cursor:pointer;flex:1;">' +
+        '<div style="font-weight:700;color:#f4d28c;font-size:17px;">' + esc(w.headword) + '</div>' +
+        '<div style="font-size:12px;color:#b89a74;margin-top:2px;">' + esc(w.zoega_def || w.roots || '') + '</div>' +
       '</div>' +
-      '<button onclick="deleteCraftedWord(\'' + esc(w.headword).replace(/'/g, "\\'") + '\');openSavedWordsView();" style="padding:4px 8px;font-size:11px;background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:6px;cursor:pointer;">Delete</button>' +
+      '<button onclick="deleteCraftedWord(\'' + esc(w.headword).replace(/'/g, "\\'") + '\');openSavedWordsView();" style="padding:6px 10px;font-size:12px;background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:8px;cursor:pointer;">Delete</button>' +
     '</div>').join('');
-    $('detailCard').innerHTML = '<div class="det-top"><div><div class="det-word">★ Saved Words</div><div class="det-meta">Tap a word to view its full paradigm table</div></div></div><div>' + rows + '</div>';
   }
+  ov.classList.add('open');
+  ov.setAttribute('aria-hidden', 'false');
 }
