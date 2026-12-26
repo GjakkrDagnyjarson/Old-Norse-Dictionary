@@ -69,7 +69,7 @@ if ('serviceWorker' in navigator) {
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body {
   width: 100%; height: 100%; overflow: hidden;
-  background: #140d08 url('./eik.png?v=1798284202') center/100% 100% no-repeat;
+  background: #140d08 url('./eik.png?v=1798284656') center/100% 100% no-repeat;
   font-family: Georgia, 'Times New Roman', serif;
   color: #F8F1E5;
 }
@@ -1091,7 +1091,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   display: none !important;
 }
 </style>
-<script src="grammar.js?v=1798284202"></script>
+<script src="grammar.js?v=1798284656"></script>
 </head>
 <body>
 <style id="fullPageViewStyle">
@@ -1427,7 +1427,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1798284202"></script>
+  <script src="app.js?v=1798284656"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1482,7 +1482,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1798284202'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1798284656'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1548,10 +1548,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1798284202 in background
+    // 2. Fetch fresh index.html and app.js?v=1798284656 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1798284202&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1798284656&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -2164,10 +2164,13 @@ window.openFullscreenView = function(v) {
 
 <div id="cleanSavedOverlay" aria-hidden="true">
   <div id="cleanSavedHeader">
-    <h2 style="margin:0;font-size:20px;color:#f4d28c;">★ Saved Words</h2>
+    <h2 style="margin:0;font-size:20px;color:#f4d28c;">Saved</h2>
     <button id="cleanSavedClose" type="button" onclick="closeCleanSaved()">Home</button>
   </div>
-  <div id="cleanSavedStatus" style="font-size:13px;color:#c8a880;margin-bottom:10px;"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+    <button id="savedTabCompounds" type="button" onclick="switchSavedTab('compounds')" style="padding:10px 8px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;border:1px solid rgba(218,165,90,0.28);background:#1c1209;color:#d6b88d;">Saved Compounds (0)</button>
+    <button id="savedTabCrafted" type="button" onclick="switchSavedTab('crafted')" style="padding:10px 8px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;border:1px solid #487544;background:#1e361c;color:#7ee787;">Crafted (0)</button>
+  </div>
   <div id="cleanSavedList" style="flex:1;overflow-y:auto;"></div>
 </div>
 <div id="cleanSearchOverlay" aria-hidden="true">
@@ -2286,7 +2289,7 @@ window.selectCleanResult = function(id) {
   if (typeof openFullScreenView === "function") openFullScreenView("entry");
 };
     </script>
-<script src="skaldic.js?v=1798284202"></script>
-<script src="futhark.js?v=1798284202"></script>
+<script src="skaldic.js?v=1798284656"></script>
+<script src="futhark.js?v=1798284656"></script>
 </body>
 </html>

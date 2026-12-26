@@ -1487,6 +1487,17 @@ if (document.getElementById("fullTitle") && document.getElementById("fullTitle")
 }
 
 
+let ACTIVE_SAVED_TAB = 'crafted';
+
+function getSavedCompounds() {
+  try { return JSON.parse(localStorage.getItem('on_saved_compounds') || '[]'); } catch (_) { return []; }
+}
+
+function deleteSavedCompound(word) {
+  const list = getSavedCompounds().filter(w => (w.headword || w) !== word);
+  localStorage.setItem('on_saved_compounds', JSON.stringify(list));
+}
+
 function closeCleanSaved() {
   const ov = document.getElementById('cleanSavedOverlay');
   if (ov) {
@@ -1495,24 +1506,72 @@ function closeCleanSaved() {
   }
 }
 
+function switchSavedTab(tab) {
+  ACTIVE_SAVED_TAB = tab === 'compounds' ? 'compounds' : 'crafted';
+  openSavedWordsView();
+}
+
 function openSavedWordsView() {
-  const list = typeof getCraftedWords === 'function' ? getCraftedWords() : [];
+  const craftedList = typeof getCraftedWords === 'function' ? getCraftedWords() : [];
+  const compList = getSavedCompounds();
   const ov = document.getElementById('cleanSavedOverlay');
-  const st = document.getElementById('cleanSavedStatus');
   const box = document.getElementById('cleanSavedList');
+  const btnComp = document.getElementById('savedTabCompounds');
+  const btnCraft = document.getElementById('savedTabCrafted');
   if (!ov || !box) return;
-  if (st) st.textContent = '★ Saved Crafted Words (' + list.length + ')';
-  if (!list.length) {
-    box.innerHTML = '<div style="color:#c8a880;font-size:14px;padding:12px 0;">No saved crafted words yet. Create and save compound words in the Grammar Analyzer!</div>';
-  } else {
-    box.innerHTML = list.map(w => '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid #3d2814;">' +
+
+  if (btnComp) {
+    btnComp.textContent = 'Saved Compounds (' + compList.length + ')';
+    if (ACTIVE_SAVED_TAB === 'compounds') {
+      btnComp.style.background = '#1e361c';
+      btnComp.style.borderColor = '#487544';
+      btnComp.style.color = '#7ee787';
+    } else {
+      btnComp.style.background = '#1c1209';
+      btnComp.style.borderColor = 'rgba(218,165,90,0.28)';
+      btnComp.style.color = '#d6b88d';
+    }
+  }
+  if (btnCraft) {
+    btnCraft.textContent = 'Crafted (' + craftedList.length + ')';
+    if (ACTIVE_SAVED_TAB === 'crafted') {
+      btnCraft.style.background = '#1e361c';
+      btnCraft.style.borderColor = '#487544';
+      btnCraft.style.color = '#7ee787';
+    } else {
+      btnCraft.style.background = '#1c1209';
+      btnCraft.style.borderColor = 'rgba(218,165,90,0.28)';
+      btnCraft.style.color = '#d6b88d';
+    }
+  }
+
+  const activeList = ACTIVE_SAVED_TAB === 'compounds' ? compList : craftedList;
+  const emptyMsg = ACTIVE_SAVED_TAB === 'compounds' ? 'No saved compounds yet.' : 'No crafted words yet.';
+
+  if (!activeList.length) {
+    box.innerHTML = '<div style="border:1px dashed rgba(218,165,90,0.28);border-radius:12px;padding:28px 16px;text-align:center;color:#d6b88d;font-size:15px;">' + emptyMsg + '</div>';
+  } else if (ACTIVE_SAVED_TAB === 'crafted') {
+    box.innerHTML = activeList.map(w => '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 10px;margin-bottom:8px;border:1px solid rgba(218,165,90,0.22);border-radius:10px;background:#1b1108;">' +
       '<div onclick="closeCleanSaved();openCraftedEntry(\'' + esc(w.headword).replace(/'/g, "\\'") + '\')" style="cursor:pointer;flex:1;">' +
         '<div style="font-weight:700;color:#f4d28c;font-size:17px;">' + esc(w.headword) + '</div>' +
         '<div style="font-size:12px;color:#b89a74;margin-top:2px;">' + esc(w.zoega_def || w.roots || '') + '</div>' +
       '</div>' +
       '<button onclick="deleteCraftedWord(\'' + esc(w.headword).replace(/'/g, "\\'") + '\');openSavedWordsView();" style="padding:6px 10px;font-size:12px;background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:8px;cursor:pointer;">Delete</button>' +
     '</div>').join('');
+  } else {
+    box.innerHTML = activeList.map(w => {
+      const hw = typeof w === 'string' ? w : (w.headword || '');
+      const def = typeof w === 'string' ? '' : (w.zoega_def || w.def || '');
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 10px;margin-bottom:8px;border:1px solid rgba(218,165,90,0.22);border-radius:10px;background:#1b1108;">' +
+        '<div onclick="closeCleanSaved();if(typeof openEntryByWord===\'function\')openEntryByWord(\'' + esc(hw).replace(/'/g, "\\'") + '\');" style="cursor:pointer;flex:1;">' +
+          '<div style="font-weight:700;color:#f4d28c;font-size:17px;">' + esc(hw) + '</div>' +
+          (def ? '<div style="font-size:12px;color:#b89a74;margin-top:2px;">' + esc(def) + '</div>' : '') +
+        '</div>' +
+        '<button onclick="deleteSavedCompound(\'' + esc(hw).replace(/'/g, "\\'") + '\');openSavedWordsView();" style="padding:6px 10px;font-size:12px;background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:8px;cursor:pointer;">Delete</button>' +
+      '</div>';
+    }).join('');
   }
+
   ov.classList.add('open');
   ov.setAttribute('aria-hidden', 'false');
 }
