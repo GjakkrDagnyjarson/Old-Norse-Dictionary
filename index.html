@@ -69,7 +69,7 @@ if ('serviceWorker' in navigator) {
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body {
   width: 100%; height: 100%; overflow: hidden;
-  background: #140d08 url('./eik.png?v=1798288216') center/100% 100% no-repeat;
+  background: #140d08 url('./eik.png?v=1798288622') center/100% 100% no-repeat;
   font-family: Georgia, 'Times New Roman', serif;
   color: #F8F1E5;
 }
@@ -991,7 +991,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 }
 #bifrostGridBtn.update-ready {
   animation: bifrostUpdateGlow 2.4s ease-in-out infinite !important;
-  background: url('bifrost_arrow.png?v=1798288216') 290% 54%/98% 92% no-repeat !important;
+  background: url('bifrost_arrow.png?v=1798288622') 290% 54%/98% 92% no-repeat !important;
   mix-blend-mode: screen !important;
   filter: drop-shadow(0 0 6px rgba(255, 210, 110, 0.85)) !important;
 }
@@ -1095,7 +1095,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   display: none !important;
 }
 </style>
-<script src="grammar.js?v=1798288216"></script>
+<script src="grammar.js?v=1798288622"></script>
 </head>
 <body>
 <style id="fullPageViewStyle">
@@ -1431,7 +1431,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1798288216"></script>
+  <script src="app.js?v=1798288622"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1486,7 +1486,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1798288216'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1798288622'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1552,10 +1552,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1798288216 in background
+    // 2. Fetch fresh index.html and app.js?v=1798288622 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1798288216&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1798288622&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -1890,7 +1890,7 @@ function toggleBindrune() {
     }
   }
   });
-  });
+})();
 </script>
 <script>
 (function(){
@@ -2294,8 +2294,8 @@ window.selectCleanResult = function(id) {
   if (typeof openFullScreenView === "function") openFullScreenView("entry");
 };
     </script>
-<script src="skaldic.js?v=1798288216"></script>
-<script src="futhark.js?v=1798288216"></script>
+<script src="skaldic.js?v=1798288622"></script>
+<script src="futhark.js?v=1798288622"></script>
 
 </body>
 </html>
