@@ -1522,27 +1522,15 @@ function openSavedWordsView() {
 
   if (btnComp) {
     btnComp.textContent = 'Saved Compounds (' + compList.length + ')';
-    if (ACTIVE_SAVED_TAB === 'compounds') {
-      btnComp.style.background = '#1e361c';
-      btnComp.style.borderColor = '#487544';
-      btnComp.style.color = '#7ee787';
-    } else {
-      btnComp.style.background = '#1c1209';
-      btnComp.style.borderColor = 'rgba(218,165,90,0.28)';
-      btnComp.style.color = '#d6b88d';
-    }
+    btnComp.style.background = ACTIVE_SAVED_TAB === 'compounds' ? '#1e361c' : '#1c1209';
+    btnComp.style.borderColor = ACTIVE_SAVED_TAB === 'compounds' ? '#487544' : 'rgba(218,165,90,0.28)';
+    btnComp.style.color = ACTIVE_SAVED_TAB === 'compounds' ? '#7ee787' : '#d6b88d';
   }
   if (btnCraft) {
     btnCraft.textContent = 'Crafted (' + craftedList.length + ')';
-    if (ACTIVE_SAVED_TAB === 'crafted') {
-      btnCraft.style.background = '#1e361c';
-      btnCraft.style.borderColor = '#487544';
-      btnCraft.style.color = '#7ee787';
-    } else {
-      btnCraft.style.background = '#1c1209';
-      btnCraft.style.borderColor = 'rgba(218,165,90,0.28)';
-      btnCraft.style.color = '#d6b88d';
-    }
+    btnCraft.style.background = ACTIVE_SAVED_TAB === 'crafted' ? '#1e361c' : '#1c1209';
+    btnCraft.style.borderColor = ACTIVE_SAVED_TAB === 'crafted' ? '#487544' : 'rgba(218,165,90,0.28)';
+    btnCraft.style.color = ACTIVE_SAVED_TAB === 'crafted' ? '#7ee787' : '#d6b88d';
   }
 
   const activeList = ACTIVE_SAVED_TAB === 'compounds' ? compList : craftedList;
@@ -1552,22 +1540,22 @@ function openSavedWordsView() {
     box.innerHTML = '<div style="border:1px dashed rgba(218,165,90,0.28);border-radius:12px;padding:28px 16px;text-align:center;color:#d6b88d;font-size:15px;">' + emptyMsg + '</div>';
   } else if (ACTIVE_SAVED_TAB === 'crafted') {
     box.innerHTML = activeList.map(w => '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 10px;margin-bottom:8px;border:1px solid rgba(218,165,90,0.22);border-radius:10px;background:#1b1108;">' +
-      '<div onclick="closeCleanSaved();openCraftedEntry(\'' + esc(w.headword).replace(/'/g, "\\'") + '\')" style="cursor:pointer;flex:1;">' +
+      '<div data-word="' + esc(w.headword) + '" onclick="closeCleanSaved();openCraftedEntry(this.getAttribute(\'data-word\'))" style="cursor:pointer;flex:1;">' +
         '<div style="font-weight:700;color:#f4d28c;font-size:17px;">' + esc(w.headword) + '</div>' +
         '<div style="font-size:12px;color:#b89a74;margin-top:2px;">' + esc(w.zoega_def || w.roots || '') + '</div>' +
       '</div>' +
-      '<button onclick="deleteCraftedWord(\'' + esc(w.headword).replace(/'/g, "\\'") + '\');openSavedWordsView();" style="padding:6px 10px;font-size:12px;background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:8px;cursor:pointer;">Delete</button>' +
+      '<button data-word="' + esc(w.headword) + '" onclick="deleteCraftedWord(this.getAttribute(\'data-word\'));openSavedWordsView();" style="padding:6px 10px;font-size:12px;background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:8px;cursor:pointer;">Delete</button>' +
     '</div>').join('');
   } else {
     box.innerHTML = activeList.map(w => {
       const hw = typeof w === 'string' ? w : (w.headword || '');
       const def = typeof w === 'string' ? '' : (w.zoega_def || w.def || '');
       return '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 10px;margin-bottom:8px;border:1px solid rgba(218,165,90,0.22);border-radius:10px;background:#1b1108;">' +
-        '<div onclick="closeCleanSaved();if(typeof openEntryByWord===\'function\')openEntryByWord(\'' + esc(hw).replace(/'/g, "\\'") + '\');" style="cursor:pointer;flex:1;">' +
+        '<div data-word="' + esc(hw) + '" onclick="closeCleanSaved();if(typeof openEntryByWord===\'function\')openEntryByWord(this.getAttribute(\'data-word\'));" style="cursor:pointer;flex:1;">' +
           '<div style="font-weight:700;color:#f4d28c;font-size:17px;">' + esc(hw) + '</div>' +
           (def ? '<div style="font-size:12px;color:#b89a74;margin-top:2px;">' + esc(def) + '</div>' : '') +
         '</div>' +
-        '<button onclick="deleteSavedCompound(\'' + esc(hw).replace(/'/g, "\\'") + '\');openSavedWordsView();" style="padding:6px 10px;font-size:12px;background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:8px;cursor:pointer;">Delete</button>' +
+        '<button data-word="' + esc(hw) + '" onclick="deleteSavedCompound(this.getAttribute(\'data-word\'));openSavedWordsView();" style="padding:6px 10px;font-size:12px;background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:8px;cursor:pointer;">Delete</button>' +
       '</div>';
     }).join('');
   }
