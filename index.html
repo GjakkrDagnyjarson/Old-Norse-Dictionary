@@ -69,7 +69,7 @@ if ('serviceWorker' in navigator) {
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body {
   width: 100%; height: 100%; overflow: hidden;
-  background: #140d08 url('./bg_norse.jpg?v=1798279424') center/100% 100% no-repeat;
+  background: #140d08 url('./eik.png?v=1798280812') center/100% 100% no-repeat;
   font-family: Georgia, 'Times New Roman', serif;
   color: #F8F1E5;
 }
@@ -503,7 +503,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   background: radial-gradient(circle, rgba(255, 190, 95, 0.25) 0%, transparent 72%) !important;
 }
 
-/* Hide HTML text title since it is now carved directly into bg_norse.jpg */
+/* Hide HTML text title since it is now carved directly into eik.png */
 .title {
   display: none !important;
 }
@@ -984,10 +984,10 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 }
 #carvedAlphaOverlay {
   position: fixed;
-  left: 12.2%;
-  right: 12.2%;
-  top: 37.5%;
-  height: 41.2%;
+  left: 15.8%;
+  right: 15.8%;
+  top: 30.8%;
+  height: 35.0%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -996,18 +996,13 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 }
 .carved-row {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   width: 100%;
-  height: 14.8%;
-}
-.carved-row.last-row {
-  justify-content: space-evenly;
-  padding: 0 6%;
-  box-sizing: border-box;
+  height: 15.2%;
 }
 .carved-hit {
-  width: 14.5%;
+  width: 16.666%;
   height: 100%;
   background: transparent;
   border: none;
@@ -1016,15 +1011,60 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   padding: 0;
   color: transparent;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.1s ease;
+  transition: transform 0.1s ease, background 0.15s ease;
 }
 .carved-hit:active {
   transform: scale(0.92);
+  background: radial-gradient(circle, rgba(244, 210, 140, 0.25) 0%, transparent 72%);
 }
-
-
+/* Calibrate top nav buttons invisibly over carved eik.png labels */
+#root:not(.open) .top-bar {
+  position: fixed !important;
+  left: 14.5% !important;
+  right: 14.5% !important;
+  top: 17.6% !important;
+  height: 10.8% !important;
+  width: auto !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  z-index: 55 !important;
+}
+#root:not(.open) .top-bar .nav-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  padding: 0 !important;
+  height: 100% !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+#root:not(.open) .top-bar .nav-btn:active {
+  background: radial-gradient(circle, rgba(244, 210, 140, 0.22) 0%, transparent 75%) !important;
+}
+/* Share Dictionary Link carved hotspot */
+#shareDictHit {
+  position: fixed;
+  left: 15.5%;
+  right: 15.5%;
+  top: 75.2%;
+  height: 5.8%;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  color: transparent;
+  cursor: pointer;
+  z-index: 50;
+  -webkit-tap-highlight-color: transparent;
+}
+#shareDictHit:active {
+  background: radial-gradient(circle, rgba(244, 210, 140, 0.22) 0%, transparent 75%);
+}
+#root.open #carvedAlphaOverlay,
+#root.open #shareDictHit {
+  display: none !important;
+}
 </style>
-<script src="grammar.js?v=1798279424"></script>
+<script src="grammar.js?v=1798280812"></script>
 </head>
 <body>
 <style id="fullPageViewStyle">
@@ -1139,9 +1179,9 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   </div>
   <div id="fsBody"></div>
 </div>
-<div id="carvedAlphaOverlay" aria-label="Old Norse Alphabet and Bifröst Update">
+<div id="carvedAlphaOverlay" aria-label="Old Norse Alphabet, Bifrost Update, and Saved Words">
   <div class="carved-row">
-    <button id="bifrostGridBtn" class="carved-hit" aria-label="Bifröst Update" title="Bifröst — Update & Reload" onclick="triggerBifrostUpdate()"></button>
+    <button id="bifrostGridBtn" class="carved-hit" aria-label="Bifrost Update" title="Bifrost - Update & Reload" onclick="triggerBifrostUpdate()"></button>
     <button class="carved-hit" aria-label="a" onclick="openCarvedLetter('a')"></button>
     <button class="carved-hit" aria-label="á" onclick="openCarvedLetter('á')"></button>
     <button class="carved-hit" aria-label="b" onclick="openCarvedLetter('b')"></button>
@@ -1180,13 +1220,15 @@ footer *, .footer *, #footer *, .credits *, #credits * {
     <button class="carved-hit" aria-label="ý" onclick="openCarvedLetter('ý')"></button>
     <button class="carved-hit" aria-label="þ" onclick="openCarvedLetter('þ')"></button>
   </div>
-  <div class="carved-row last-row">
+  <div class="carved-row">
+    <button id="savedStarBtn" class="carved-hit" aria-label="Saved Words" title="Saved Crafted Words" onclick="openSavedWordsView()"></button>
     <button class="carved-hit" aria-label="æ" onclick="openCarvedLetter('æ')"></button>
     <button class="carved-hit" aria-label="ø" onclick="openCarvedLetter('ø')"></button>
     <button class="carved-hit" aria-label="ǫ" onclick="openCarvedLetter('ǫ')"></button>
     <button class="carved-hit" aria-label="œ" onclick="openCarvedLetter('œ')"></button>
   </div>
 </div>
+<button id="shareDictHit" aria-label="Share Dictionary Link" title="Share Dictionary Link" onclick="if(navigator.share){navigator.share({title:'Old Norse Dictionary',url:location.href});}else if(navigator.clipboard){navigator.clipboard.writeText(location.href);if(typeof notify==='function')notify('Dictionary link copied!');}"></button>
 <div id="root">
   <div class="title"><span>GJAKKR DAGNÝJARSON'S</span>OLD NORSE DICTIONARY</div>
   <div class="top-bar" style="display:grid;grid-template-columns:repeat(3,1fr);row-gap:18px;column-gap:10px;margin-bottom:10px;width:100%;box-sizing:border-box;">
@@ -1361,7 +1403,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1798279424"></script>
+  <script src="app.js?v=1798280812"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1416,7 +1458,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1798279424'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=1798280812'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1482,10 +1524,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1798279424 in background
+    // 2. Fetch fresh index.html and app.js?v=1798280812 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1798279424&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=1798280812&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -2212,7 +2254,7 @@ window.selectCleanResult = function(id) {
   if (typeof openFullScreenView === "function") openFullScreenView("entry");
 };
     </script>
-<script src="skaldic.js?v=1798279424"></script>
-<script src="futhark.js?v=1798279424"></script>
+<script src="skaldic.js?v=1798280812"></script>
+<script src="futhark.js?v=1798280812"></script>
 </body>
 </html>

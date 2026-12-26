@@ -1485,3 +1485,27 @@ if (document.getElementById("fullTitle") && document.getElementById("fullTitle")
   var dc = document.getElementById("detailCard");
   if (dc && !dc.innerHTML.trim()) openGrammarTool();
 }
+
+
+function openSavedWordsView() {
+  const list = typeof getCraftedWords === 'function' ? getCraftedWords() : [];
+  $('listCard').style.display = 'none';
+  $('homeBtn').style.display = 'inline-block';
+  $('subStatus').style.display = 'block';
+  $('subStatus').textContent = '★ Saved Crafted Words (' + list.length + ')';
+  $('root').classList.add('open');
+  $('mainArea').style.display = 'block';
+  $('detailCard').style.display = 'block';
+  if (!list.length) {
+    $('detailCard').innerHTML = '<div class="det-top"><div><div class="det-word">★ Saved Words</div><div class="det-meta">No saved crafted words yet. Create and save compound words in the Grammar Analyzer!</div></div><button class="back-btn" onclick="renderHome()">Home</button></div>';
+    return;
+  }
+  const rows = list.map(w => '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #3d2814;">' +
+    '<div onclick="openCraftedEntry(\'' + esc(w.headword).replace(/'/g, "\\'") + '\')" style="cursor:pointer;flex:1;">' +
+      '<div style="font-weight:700;color:#f4d28c;font-size:16px;">' + esc(w.headword) + '</div>' +
+      '<div style="font-size:12px;color:#b89a74;">' + esc(w.zoega_def || w.roots || '') + '</div>' +
+    '</div>' +
+    '<button onclick="deleteCraftedWord(\'' + esc(w.headword).replace(/'/g, "\\'") + '\');openSavedWordsView();" style="padding:4px 8px;font-size:11px;background:#3b1815;color:#ff9b75;border:1px solid #7d352c;border-radius:6px;cursor:pointer;">Delete</button>' +
+  '</div>').join('');
+  $('detailCard').innerHTML = '<div class="det-top"><div><div class="det-word">★ Saved Words</div><div class="det-meta">Tap a word to view its full paradigm table</div></div><button class="back-btn" onclick="renderHome()">Home</button></div><div>' + rows + '</div>';
+}
