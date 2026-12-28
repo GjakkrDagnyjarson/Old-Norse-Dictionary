@@ -69,7 +69,7 @@ if ('serviceWorker' in navigator) {
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body {
   width: 100%; height: 100%; overflow: hidden;
-  background: #140d08 url('./Eik.png?v=1') center/100% 100% no-repeat;
+  background: #140d08 url('./Eik.png?v=4127') center/100% 100% no-repeat;
   font-family: Georgia, 'Times New Roman', serif;
   color: #F8F1E5;
 }
@@ -982,16 +982,51 @@ footer *, .footer *, #footer *, .credits *, #credits * {
     -webkit-backdrop-filter: brightness(1.65) saturate(1.85) contrast(1.15);
   }
 }
+.eik-top-hotspots {
+  position: fixed;
+  left: 9.5%;
+  right: 9.5%;
+  top: 22.6%;
+  height: 11.2%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 6px;
+  z-index: 22;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.eik-top-hotspots .nav-btn {
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.eik-top-hotspots .nav-btn:active {
+  background: rgba(255, 200, 110, 0.14) !important;
+  border-radius: 10px !important;
+}
+#mainArea > .alpha-row,
+#mainArea .title,
+#homeStatsBanner,
+#homeVersionFooter {
+  display: none !important;
+}
 #carvedAlphaOverlay {
   position: fixed;
-  left: 12.2%;
-  right: 12.2%;
-  top: 37.5%;
-  height: 41.2%;
+  left: 15.5%;
+  right: 15.5%;
+  top: 35.5%;
+  height: 33.0%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  z-index: 50;
+  z-index: 20;
   pointer-events: auto;
 }
 .carved-row {
@@ -1024,7 +1059,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 
 
 </style>
-<script src="grammar.js?v=1796802626"></script>
+<script src="grammar.js?v=4127"></script>
 </head>
 <body>
 <style id="fullPageViewStyle">
@@ -1131,7 +1166,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 #fsTopBar button { pointer-events: auto !important; }
 </style>
 <div id="homeStatsBanner">83,473 Headwords &bull; 1,798,275 Paradigm Forms<br>1,271,421 Unique Old Norse Wordforms</div>
-<div id="homeVersionFooter">ver 4.126</div>
+<div id="homeVersionFooter">ver 4.127</div>
 <div id="fullScreenPage">
   <div id="fsTopBar">
     <span id="fsTitle">Old Norse</span>
@@ -1188,14 +1223,13 @@ footer *, .footer *, #footer *, .credits *, #credits * {
   </div>
 </div>
 <div id="root">
-  <div class="title"><span>GJAKKR DAGNÝJARSON'S</span>OLD NORSE DICTIONARY</div>
-  <div class="top-bar" style="display:grid;grid-template-columns:repeat(3,1fr);row-gap:18px;column-gap:10px;margin-bottom:10px;width:100%;box-sizing:border-box;">
-  <button id="skaldicFreshBtn" class="nav-btn" onclick="openSkaldicFresh();return false;" style="width:100%;padding:10px 4px;font-size:14px;white-space:nowrap;">Skáldic Meter</button>
-<button id="searchToggleBtn" class="nav-btn" onclick="toggleSearchBar()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Search</button>
-  <button id="grammarBtn" class="nav-btn" onclick="setMainView('grammar')" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Grammar</button>
-  <button id="futharkFreshBtn" class="nav-btn" onclick="openFutharkFresh();return false;" style="width:100%;padding:10px 4px;font-size:14px;white-space:nowrap;">ᚦ Fuþark</button>
-<button id="bindruneBtn" class="nav-btn" onclick="toggleBindrune()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">ᛉ Bindrunes</button>
-  <button id="helpBtn" class="nav-btn" onclick="toggleHelpCard()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Help</button>
+  <div class="top-bar eik-top-hotspots">
+  <button id="skaldicBtn" class="nav-btn" aria-label="Skáldic Meter" onclick="openSkaldicFresh();return false;"></button>
+  <button id="searchToggleBtn" class="nav-btn" aria-label="Search" onclick="toggleSearchBar()"></button>
+  <button id="grammarBtn" class="nav-btn" aria-label="Grammar" onclick="setMainView('grammar')"></button>
+  <button id="futharkFreshBtn" class="nav-btn" aria-label="Fuþark" onclick="openFutharkFresh();return false;"></button>
+  <button id="bindruneBtn" class="nav-btn" aria-label="Bindrunes" onclick="toggleBindrune()"></button>
+  <button id="helpBtn" class="nav-btn" aria-label="Help" onclick="toggleHelpCard()"></button>
 </div>
 <div id="searchBarDrawer" style="display:none;align-items:center;gap:6px;width:100%;margin:6px auto 2px;box-sizing:border-box;"><button id="homeBtn" class="nav-btn" style="display:none">Home</button><input id="searchBox" type="text" placeholder="Search Old Norse..." autocomplete="off" / autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button id="clearSearchBtn" class="nav-btn" onclick="var sb=document.getElementById('searchBox');if(sb){sb.value='';sb.dispatchEvent(new Event('input'));sb.focus();}var lc=document.getElementById('listCard'),st=document.getElementById('subStatus');if(lc)lc.style.display='none';if(st)st.style.display='none';" style="padding:6px 12px;font-size:13px;white-space:nowrap;">Clear</button></div>
   <div id="subStatus" style="display:none">Loading Old Norse database...</div>
@@ -1361,7 +1395,7 @@ function closeHelpTopic() {
 <div id="toast"></div>
 <script src="sql-wasm.js"></script>
 <script src="on_grammar_data.js?t=1796127126"></script>
-  <script src="app.js?v=1796937626"></script>
+  <script src="app.js?v=4127"></script>
 <script>
 var YOUNGER_RUNES = [
   ['ᚠ','ᚡ','fé','f / v'], ['ᚢ','ᚢ','úr','u / ú / o / ó / y / ý / ø / œ / w'],
@@ -1416,7 +1450,7 @@ function disableBifrostGlow() {
 if (window._bifrostUpdatePending) enableBifrostGlow();
 
 window._bifrostBaseline = window._bifrostBaseline || {};
-window._bifrostTracked = [window.location.pathname || './', './app.js?v=1796937626'];
+window._bifrostTracked = [window.location.pathname || './', './app.js?v=4127'];
 
 async function getBifrostStamp(url) {
   try {
@@ -1482,10 +1516,10 @@ async function triggerBifrostUpdate() {
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
 
-    // 2. Fetch fresh index.html and app.js?v=1796937626 in background
+    // 2. Fetch fresh index.html and app.js?v=4127 in background
     var [htmlRes, jsRes] = await Promise.all([
       fetch(window.location.pathname || './', { cache: 'no-store' }),
-      fetch('./app.js?v=1796937626&t=' + Date.now(), { cache: 'no-store' })
+      fetch('./app.js?v=4127&t=' + Date.now(), { cache: 'no-store' })
     ]);
 
     if (htmlRes.ok) {
@@ -2212,7 +2246,7 @@ window.selectCleanResult = function(id) {
   if (typeof openFullScreenView === "function") openFullScreenView("entry");
 };
     </script>
-<script src="skaldic.js?v=1796802626"></script>
-<script src="futhark.js?v=1796802626"></script>
+<script src="skaldic.js?v=4127"></script>
+<script src="futhark.js?v=4127"></script>
 </body>
 </html>
