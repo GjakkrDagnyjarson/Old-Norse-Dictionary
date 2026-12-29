@@ -1417,8 +1417,7 @@ function openGrammarTool() {
   RETURN_TO_GRAMMAR = false;
   $('listCard').style.display = 'none';
   $('homeBtn').style.display = 'inline-block';
-  $('subStatus').style.display = 'block';
-  $('subStatus').textContent = 'Sentence & Word Grammar Analyzer';
+  $('subStatus').style.display = 'none';
   $('root').classList.add('open');
   $('mainArea').style.display = 'block';
   $('detailCard').style.display = 'block';
