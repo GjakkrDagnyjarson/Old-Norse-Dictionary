@@ -1063,6 +1063,28 @@ html body #bifrostGridBtn.update-ready {
   animation: bifrostPulse 1.8s ease-in-out infinite !important;
 }
 </style>
+<style id="helpGridStyle">
+#helpMenu {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  align-items: stretch !important;
+}
+#helpMenu > div {
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+#helpMenu > div > div:first-child {
+  gap: 4px !important;
+  align-items: flex-start !important;
+}
+#helpMenu > div > div:first-child > span {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+</style>
 </head>
 <body>
 <style id="fullPageViewStyle">
@@ -1286,7 +1308,7 @@ html body #bifrostGridBtn.update-ready {
 </div>
 
 <div id="helpCard" class="card-box" style="display:none;margin-top:8px;">
-  <div id="helpMenu" style="display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;color:#f3dcb8;">
+  <div id="helpMenu" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px;font-size:13px;line-height:1.5;color:#f3dcb8;">
     <div onclick="openHelpTopic('search')" style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:10px 12px;cursor:pointer;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
         <strong style="color:#ffd28d;font-size:14px;">Search</strong>
@@ -1326,6 +1348,27 @@ html body #bifrostGridBtn.update-ready {
       </div>
       <div>Historical guidelines for Viking Age stave-sharing bindrunes (bandrúnir).</div>
     </div>
+          <div onclick="openHelpTopic('bifrost')" style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:10px 12px;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+              <strong style="color:#ffd28d;font-size:14px;">↻ Bifrost Update</strong>
+              <span style="color:#e8b75a;font-size:12px;">Guide →</span>
+            </div>
+            <div>Live dictionary update indicator and cache reload button.</div>
+          </div>
+          <div onclick="openHelpTopic('savedcoined')" style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:10px 12px;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+              <strong style="color:#ffd28d;font-size:14px;">☆ Saved / Coined</strong>
+              <span style="color:#e8b75a;font-size:12px;">Guide →</span>
+            </div>
+            <div>Access your bookmarked compounds and newly coined Old Norse words.</div>
+          </div>
+          <div onclick="openHelpTopic('valknut')" style="background:#1c1008;border:1px solid #5c3f21;border-radius:8px;padding:10px 12px;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+              <strong style="color:#ffd28d;font-size:14px;">Valknut (Share)</strong>
+              <span style="color:#e8b75a;font-size:12px;">Guide →</span>
+            </div>
+            <div>Share or copy a direct link to the Old Norse Dictionary.</div>
+          </div>
   </div>
 
   <div id="helpTopicView" style="display:none;flex-direction:column;gap:10px;font-size:13px;line-height:1.55;color:#f3dcb8;">
@@ -1375,6 +1418,34 @@ var HELP_TOPICS = {
     html: '<div style="color:#ffd28d;font-weight:bold;font-size:15px;margin-bottom:6px;">Historical Bindrunes (Bandrúnir)</div>' +
           '<p style="margin:0 0 8px;">In historical Viking Age inscriptions, <strong>bindrunes</strong> (<em>bandrúnir</em>) are practical ligatures where adjacent runes share a vertical stave (<em>staf</em>) to save space on stone, wood, bone, iron, steel, bronze, silver, and gold.</p>' +
           '<p style="margin:0;">Enter an Old Norse word or select individual runes to preview historically styled stave-sharing ligatures.</p>'
+  },
+  bifrost: {
+    title: 'Help & Guide: Bifrost',
+    html: '<div style="color:#ffd28d;font-weight:bold;font-size:15px;margin-bottom:8px;">Bifrost Update & Reload (↻)</div>' +
+      '<div style="display:flex;justify-content:center;gap:18px;margin:10px 0 12px;">' +
+        '<div style="text-align:center;">' +
+          '<img src="./bifrost_empty.jpg?v=1" alt="Up to Date Bifrost" style="width:72px;height:68px;object-fit:cover;display:block;margin:0 auto 5px;border:1px solid #5c3f21;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,0.6);">' +
+          '<div style="font-size:11px;color:#c9a679;font-weight:bold;">Up to Date</div>' +
+        '</div>' +
+        '<div style="text-align:center;">' +
+          '<img src="./bifrost_update.jpg?v=1" alt="Update Ready Bifrost" style="width:72px;height:68px;object-fit:cover;display:block;margin:0 auto 5px;border:1px solid #8a6434;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,0.6);">' +
+          '<div style="font-size:11px;color:#ffd28d;font-weight:bold;">Update Ready</div>' +
+        '</div>' +
+      '</div>' +
+      '<p style="margin:0 0 8px;">Located at the top-left of the alphabet grid, the <strong>Bifrost</strong> icon (<code>↻</code>) monitors for newly published dictionary updates.</p>' +
+      '<p style="margin:0;">When a new version is ready, the carved arrow fills with <strong>rainbow colors</strong>. Tap it at any time to clear old cached files and load the latest release.</p>'
+  },
+  savedcoined: {
+    title: 'Help & Guide: Saved / Coined',
+    html: '<div style="color:#ffd28d;font-weight:bold;font-size:15px;margin-bottom:6px;">Saved Compounds & Coined Words (☆)</div>' +
+      '<p style="margin:0 0 8px;">Tap the carved <strong>Star</strong> (<code>☆</code>) at the bottom-left of the alphabet grid to open your personal <strong>Saved/Coined</strong> collection.</p>' +
+      '<p style="margin:0;">Switch between <strong>Saved Compounds</strong> and <strong>Crafted</strong> coinages to review your stored entries or tap any saved word to open its full grammatical breakdown.</p>'
+  },
+  valknut: {
+    title: 'Help & Guide: Valknut',
+    html: '<div style="color:#ffd28d;font-weight:bold;font-size:15px;margin-bottom:6px;">Valknut — Share Dictionary Link</div>' +
+      '<p style="margin:0 0 8px;">Tap the carved <strong>Valknut</strong> symbol below the alphabet grid to share the Old Norse Dictionary with others.</p>' +
+      '<p style="margin:0;">On mobile devices, it opens your native system share sheet; on desktop browsers, it automatically copies the direct dictionary URL to your clipboard.</p>'
   }
 };
 function openHelpTopic(key) {
