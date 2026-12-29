@@ -1065,7 +1065,7 @@ html body #bifrostGridBtn.update-ready {
 </style>
 <style id="helpGridStyle">
 #helpMenu {
-  display: grid !important;
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 10px !important;
   align-items: stretch !important;
@@ -1459,7 +1459,7 @@ function openHelpTopic(key) {
 function closeHelpTopic() {
   document.getElementById('fsTitle').textContent = 'Help & Guide';
   document.getElementById('helpTopicView').style.display = 'none';
-  document.getElementById('helpMenu').style.display = 'flex';
+  document.getElementById('helpMenu').style.display = 'grid';
 }
 </script>
 <div id="listCard" class="card-box" style="display:none;flex:1;min-height:0;overflow-y:auto;"></div>
@@ -2524,10 +2524,36 @@ window.selectCleanResult = function(id) {
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initCalibrated);
-  } else {
+  function syncHitboxVisibility() {
+    const overlays = ["fsOverlay", "listCard", "detailCard", "eikSavedStarOverlay"];
+    const anyOpen = overlays.some(id => {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      const st = window.getComputedStyle(el);
+      return st.display !== "none" && st.visibility !== "hidden" && el.offsetHeight > 0;
+    });
+    Object.keys(calibrated).forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.setProperty("pointer-events", anyOpen ? "none" : "auto", "important");
+      if (id === "bifrostGridBtn" && el.classList.contains("update-ready")) {
+        el.style.setProperty("display", anyOpen ? "none" : "block", "important");
+      }
+    });
+  }
+
+  function startOverlayWatcher() {
     initCalibrated();
+    syncHitboxVisibility();
+    const obs = new MutationObserver(syncHitboxVisibility);
+    obs.observe(document.body, { attributes: true, attributeFilter: ["style", "class"], subtree: true, childList: true });
+    window.addEventListener("click", () => setTimeout(syncHitboxVisibility, 30), true);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startOverlayWatcher);
+  } else {
+    startOverlayWatcher();
   }
 })();
 </script>
