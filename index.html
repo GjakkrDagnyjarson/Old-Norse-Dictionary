@@ -1029,8 +1029,7 @@ footer *, .footer *, #footer *, .credits *, #credits * {
 html body .carved-star,
 html body #mainArea > .alpha-row,
 html body #mainArea .title,
-html body #homeStatsBanner,
-html body #homeVersionFooter {
+html body #homeStatsBanner {
   opacity: 0 !important;
   pointer-events: none !important;
 }
@@ -1042,6 +1041,7 @@ html body .carved-hit {
   border-radius: 0px !important;
   box-shadow: none !important;
   color: transparent !important;
+  font-size: 0 !important;
   text-shadow: none !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -1164,7 +1164,7 @@ html body .carved-hit::after {
 #fsTopBar button { pointer-events: auto !important; }
 </style>
 <div id="homeStatsBanner">83,473 Headwords &bull; 1,798,275 Paradigm Forms<br>1,271,421 Unique Old Norse Wordforms</div>
-<div id="homeVersionFooter">ver 4.126</div>
+<div id="homeVersionFooter" style="position:fixed;left:50%;top:86.5%;transform:translateX(-50%);width:68%;text-align:center;padding-top:1px;border-top:1px solid rgba(196,147,94,0.32);font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:0.6px;color:#e5c699;text-shadow:0 1px 2px rgba(0,0,0,0.95);pointer-events:none;z-index:20;">ver 4.127</div>
 <div id="fullScreenPage">
   <div id="fsTopBar">
     <span id="fsTitle">Old Norse</span>
@@ -1231,7 +1231,7 @@ html body .carved-hit::after {
   <button id="helpBtn" class="nav-btn" onclick="toggleHelpCard()" style="width:100%;padding:10px 6px;font-size:14px;white-space:nowrap;">Help</button>
 </div>
 <div id="searchBarDrawer" style="display:none;align-items:center;gap:6px;width:100%;margin:6px auto 2px;box-sizing:border-box;"><button id="homeBtn" class="nav-btn" style="display:none">Home</button><input id="searchBox" type="text" placeholder="Search Old Norse..." autocomplete="off" / autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button id="clearSearchBtn" class="nav-btn" onclick="var sb=document.getElementById('searchBox');if(sb){sb.value='';sb.dispatchEvent(new Event('input'));sb.focus();}var lc=document.getElementById('listCard'),st=document.getElementById('subStatus');if(lc)lc.style.display='none';if(st)st.style.display='none';" style="padding:6px 12px;font-size:13px;white-space:nowrap;">Clear</button></div>
-  <div id="subStatus" style="display:none">Loading Old Norse database...</div>
+  <div id="subStatus" style="display:none;position:fixed;left:50%;top:28.1%;transform:translateX(-50%);z-index:2147483645;pointer-events:none;font-family:Georgia,serif;font-size:11px;font-weight:bold;letter-spacing:0.4px;color:#f0d3a2;text-shadow:0 1px 2px rgba(0,0,0,0.95);white-space:nowrap;">Loading Old Norse database...</div>
   <div id="mainArea">
 <div id="futharkCard" class="card-box" style="display:none;margin-top:8px;">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
